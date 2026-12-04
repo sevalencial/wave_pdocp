@@ -1,0 +1,32 @@
+{
+  "implementation_complete": true,
+  "campaign_validated": false,
+  "tests_passed": 185,
+  "baseline_tests_passed": 161,
+  "ruff": "All checks passed",
+  "historical_files_unchanged": 163,
+  "campaign_samples": 100,
+  "status_counts": {
+    "PASS": 0,
+    "WARNING": 100,
+    "FAIL": 0
+  },
+  "training_dataset_created": false,
+  "spatial_cases": 9,
+  "representative_parameters": [
+    0,
+    0.2,
+    0.3
+  ],
+  "epsilon_studies": [
+    0.05,
+    0.025
+  ],
+  "n100_sinc_n": 2048,
+  "n200_mu03_sinc_n": 4096,
+  "report": "docs/RESULTADOS_CONTROL_MOVIL_LIPSCHITZ.md",
+  "qualification": "quadrature_benchmark/summary.json",
+  "campaign": "summary.json",
+  "audit": "quadrature_benchmark/independent_campaign_adjoint_check.json",
+  "spatial": "spatial_benchmark/summary.json"
+}

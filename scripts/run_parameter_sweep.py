@@ -25,7 +25,7 @@ def main():
     )
     print(json.dumps(result.summary, indent=2, default=str))
     print(
-        f"Dataset: {result.dataset_path}\nDiagnósticos: {result.metrics_path}\nResumen: {result.summary_path}"
+        f"Dataset: {result.summary['dataset_path']}\nSnapshots: {result.snapshots_path}\nDiagnósticos: {result.metrics_path}\nResumen: {result.summary_path}"
     )
     if "FAIL" in result.statuses:
         raise SystemExit(1)

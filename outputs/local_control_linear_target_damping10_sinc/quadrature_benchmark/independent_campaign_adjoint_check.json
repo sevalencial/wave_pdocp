@@ -1,0 +1,13 @@
+{
+  "number_of_samples": 100,
+  "adjoint_rtol": 1e-08,
+  "max_adjoint_relative_error_h": 9.79979621724561e-11,
+  "max_adjoint_error_h": 1.1755425920928104e-09,
+  "max_reference_relative_residual_h": 7.822048764925309e-11,
+  "max_lyapunov_relative_residual": 1.2032764180244571e-13,
+  "all_adjoint_checks_passed": true,
+  "scope": "Stored adjoints and independent residuals; not a full-matrix quadrature bound",
+  "source_sha256": "286bd855a09e122860b170d112889da5570c85d6d01615fc47d46cd6415411f8",
+  "input_archive_sha256": "3a7cb9c1847573682ebe7de430dc2a98176c7478516193ac8c9a3e8ac9350a22",
+  "audit_script_sha256": "da24c565af7ffd91e550154fa7223f48505e12d18ba1b3227b55136e7d443233"
+}

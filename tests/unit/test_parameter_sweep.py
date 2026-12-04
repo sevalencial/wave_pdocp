@@ -72,6 +72,37 @@ def test_only_wave_speed_varies_and_uniform_physical_bounds_hold():
         family([0.31])
 
 
+def test_local_profile_family_preserves_coefficients_and_changes_only_scenario_data():
+    space = ParameterSpace((0,), (0.3,))
+    family = WaveSpeedAmplitudeFamily(
+        space,
+        control_region=(0.3, 0.7),
+        initial_displacement=lambda x: np.sin(np.pi * x),
+        target_displacement=lambda x: x,
+    )
+    grid = SpatialGrid(1.0, 19)
+    fields = evaluate_parameter(family(0.2), grid)
+    x = grid.interior_points
+    np.testing.assert_allclose(fields.wave_speed, 1 + 0.2 * np.sin(2 * np.pi * x))
+    np.testing.assert_allclose(fields.damping, 0.1 + 0.05 * np.cos(2 * np.pi * x))
+    np.testing.assert_allclose(fields.initial_displacement, np.sin(np.pi * x))
+    np.testing.assert_allclose(fields.target_displacement, x)
+    expected_mask = (x > 0.3 + 1e-14) & (x < 0.7 - 1e-14)
+    np.testing.assert_array_equal(fields.control_mask, expected_mask.astype(float))
+
+
+@pytest.mark.parametrize("mu", [0.0, 0.2, 0.3])
+def test_constant_damping_family_changes_only_damping(mu):
+    family = WaveSpeedAmplitudeFamily(ParameterSpace((0,), (0.3,)))
+    grid = SpatialGrid(1.0, 19)
+    original = evaluate_parameter(family(mu), grid)
+    constant = evaluate_parameter(replace(family, damping=10.0)(mu), grid)
+    np.testing.assert_array_equal(constant.damping, np.full(grid.n, 10.0))
+    for name in original.__dataclass_fields__:
+        if name != "damping":
+            np.testing.assert_array_equal(getattr(original, name), getattr(constant, name))
+
+
 @pytest.fixture
 def valid_solution():
     family = WaveSpeedAmplitudeFamily(ParameterSpace((0,), (0.3,)))
@@ -145,6 +176,7 @@ def test_mesh_comparison_on_smooth_known_fields_decreases():
     assert errors_decrease(errors)
     assert errors[1] < 0.7 * errors[0]
     assert not errors_decrease([0.1, 0.2])
+    assert not errors_decrease([1.0, 1.02], factor_tolerance=1.05)
 
 
 def test_sensitivity_has_no_fake_zero_or_bridge_across_failure():
@@ -175,3 +207,7 @@ def test_invalid_yaml_config_is_rejected(tmp_path):
         load_sweep_config(path)
     with pytest.raises(ValueError):
         SweepConfig.model_validate({"mesh_refinement": {"sizes": [100, 50, 200]}})
+    with pytest.raises(ValueError, match="anchor_parameters"):
+        SweepConfig.model_validate(
+            {"mesh_refinement": {"anchor_parameters": [0.5]}}
+        )

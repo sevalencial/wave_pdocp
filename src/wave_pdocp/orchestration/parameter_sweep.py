@@ -14,14 +14,26 @@ from ..diagnostics.parametric import (
     select_representative_samples,
     summarize_campaign,
 )
-from ..diagnostics.refinement import compare_adjoint_meshes, errors_decrease
+from ..diagnostics.refinement import (
+    compare_adjoint_meshes,
+    compare_adjoint_meshes_l2,
+    errors_decrease,
+)
 from ..domain.grid import SpatialGrid
 from ..domain.parameter_space import ParameterSpace
 from ..domain.parameterization import WaveSpeedAmplitudeFamily
+from ..domain.profiles import initial_profile, target_profile
 from ..fom.solver import FOMSolver
 from ..io.config import SweepConfig
-from ..io.dataset_io import build_validated_dataset, write_dataset
+from ..io.dataset_io import (
+    build_validated_dataset,
+    dataset_acceptance_decision,
+    write_dataset,
+)
 from ..io.metrics_io import campaign_metadata, save_json, save_table
+from ..operators.gramian_assembly import GramianInfo
+
+GRAMIAN_COLUMNS = list(GramianInfo().as_record())
 
 
 @dataclass(frozen=True)
@@ -66,10 +78,25 @@ class ParameterSweepExperiment:
         self.config, self.root = config, root
         p = config.parameter_space
         self.space = ParameterSpace((p.min,), (p.max,))
-        self.family = WaveSpeedAmplitudeFamily(self.space, config.domain.length)
+        data = config.problem_data
+        self.family = WaveSpeedAmplitudeFamily(
+            self.space,
+            config.domain.length,
+            control_region=data.control_region,
+            initial_displacement=initial_profile(
+                data.initial_displacement, config.domain.length
+            ),
+            target_displacement=target_profile(
+                data.target_displacement, config.domain.length
+            ),
+            right_boundary_final_value=data.right_boundary_final_value,
+            damping=data.damping,
+            moving_control=config.control.actuator(),
+        )
         self.grid = SpatialGrid(config.domain.length, config.discretization.n_interior)
         self.solver = FOMSolver(
-            self.grid, config.domain.final_time, config.optimal_control.beta
+            self.grid, config.domain.final_time, config.optimal_control.beta,
+            config.gramian,
         )
         self.paths = {
             name: root / value for name, value in config.outputs.model_dump().items()
@@ -100,6 +127,10 @@ class ParameterSweepExperiment:
                 runtime_seconds=elapsed,
                 **result.metrics,
             )
+            if solution is not None:
+                row.update(solution.gramian_info.as_record())
+            if self.family.moving_control is not None:
+                row.update(self.family.moving_control.sample_record(float(mu[0])))
             rows.append(row)
             if solution is not None:
                 snapshot = snapshot_from_solution(solution)
@@ -119,12 +150,20 @@ class ParameterSweepExperiment:
                 "reasons",
                 "runtime_seconds",
                 *METRIC_COLUMNS,
+                *GRAMIAN_COLUMNS,
+                *(["control_mode", "a_mu", "b_mu", "eps", "rho"]
+                  if self.family.moving_control is not None else []),
             ]
         )
         add_local_diagnostics(table, snapshots, self.grid, self.config.validation)
         selected = select_representative_samples(
             table, self.config.mesh_refinement.representative_samples
         )
+        for anchor in self.config.mesh_refinement.anchor_parameters:
+            nearest = int(np.argmin(np.abs(parameters[:, 0] - anchor)))
+            if nearest not in selected:
+                selected.append(nearest)
+        selected.sort()
         refinement = (
             self._refine(selected, table, snapshots, parameters)
             if self.config.mesh_refinement.enabled
@@ -132,6 +171,15 @@ class ParameterSweepExperiment:
         )
         samples = stack_snapshots(snapshots, table, parameters, self.grid)
         metadata = campaign_metadata(self.config, self.root)
+        info_table = table[["sample_id", "mu", *GRAMIAN_COLUMNS]]
+        metadata["gramian_diagnostics"] = info_table.astype(object).where(
+            pd.notna(info_table), None
+        ).to_dict("records")
+        if not refinement.empty:
+            mesh_info = refinement[["sample_id", "mu", "n_interior", *GRAMIAN_COLUMNS]]
+            metadata["gramian_mesh_diagnostics"] = mesh_info.astype(object).where(
+                pd.notna(mesh_info), None
+            ).to_dict("records")
         metadata["representative_sample_ids"] = selected
         metadata["mesh_refinement_performed"] = not refinement.empty
         metadata["mesh_all_converged"] = (
@@ -139,6 +187,7 @@ class ParameterSweepExperiment:
             if not refinement.empty
             else None
         )
+        metadata["dataset_decision"] = dataset_acceptance_decision(samples, metadata)
         save_table(table, self.paths["metrics"])
         save_table(refinement, self.paths["refinement"])
         write_dataset(self.paths["snapshots"], samples, metadata, overwrite=overwrite)
@@ -155,7 +204,20 @@ class ParameterSweepExperiment:
         summary.update(
             split_counts=split_counts,
             config=metadata["config"],
-            dataset_path=str(self.paths["dataset"]),
+            dataset_path=(str(self.paths["dataset"])
+                          if metadata["dataset_decision"]["create_dataset"] else None),
+            dataset_decision=metadata["dataset_decision"],
+            gramian=self.config.gramian.model_dump(mode="json"),
+            gramian_effective_subinterval_counts=table.gramian_effective_subintervals
+            .value_counts().to_dict(),
+            gramian_sinc_n_counts=table.gramian_sinc_n.value_counts().to_dict(),
+            gramian_sinc_node_counts=table.gramian_sinc_node_count.value_counts().to_dict(),
+            gramian_not_converged_count=int(
+                (table.gramian_convergence_status == "not_converged").sum()
+            ),
+            gramian_mesh_not_converged_count=int(
+                (refinement.gramian_convergence_status == "not_converged").sum()
+            ) if not refinement.empty else 0,
         )
         save_json(summary, self.paths["summary"])
         return ParameterSweepResult(
@@ -175,7 +237,7 @@ class ParameterSweepExperiment:
         rows = []
         for i in selected:
             previous = None
-            errors, sample_rows = [], []
+            errors_h, errors_l2, sample_rows = [], [], []
             for n in config.sizes:
                 grid = SpatialGrid(self.grid.length, n)
                 if n == self.grid.n:
@@ -187,7 +249,10 @@ class ParameterSweepExperiment:
                     )
                     elapsed = 0.0
                 else:
-                    solver = FOMSolver(grid, self.solver.final_time, self.solver.beta)
+                    solver = FOMSolver(
+                        grid, self.solver.final_time, self.solver.beta,
+                        self.config.gramian,
+                    )
                     solution, result, elapsed = evaluate_case(
                         solver, self.family(parameters[i]), self.config.validation
                     )
@@ -206,10 +271,28 @@ class ParameterSweepExperiment:
                     reused_baseline=n == self.grid.n,
                     **result.metrics,
                 )
-                row.update(previous_n=None, relative_adjoint_difference=None)
+                row.update(
+                    {key: table.at[i, key] for key in GRAMIAN_COLUMNS}
+                    if n == self.grid.n
+                    else solution.gramian_info.as_record()
+                    if solution is not None
+                    else {}
+                )
+                row.update(
+                    previous_n=None,
+                    relative_adjoint_difference=None,
+                    relative_adjoint_difference_l2=None,
+                )
                 if snapshot is not None and previous is not None:
                     coarse, coarse_grid = previous
-                    error = compare_adjoint_meshes(
+                    error_h = compare_adjoint_meshes(
+                        coarse,
+                        coarse_grid,
+                        snapshot["final_adjoint"],
+                        grid,
+                        self.config.validation.safe_epsilon,
+                    )
+                    error_l2 = compare_adjoint_meshes_l2(
                         coarse,
                         coarse_grid,
                         snapshot["final_adjoint"],
@@ -217,9 +300,12 @@ class ParameterSweepExperiment:
                         self.config.validation.safe_epsilon,
                     )
                     row.update(
-                        previous_n=coarse_grid.n, relative_adjoint_difference=error
+                        previous_n=coarse_grid.n,
+                        relative_adjoint_difference=error_h,
+                        relative_adjoint_difference_l2=error_l2,
                     )
-                    errors.append(error)
+                    errors_h.append(error_h)
+                    errors_l2.append(error_l2)
                 previous = (
                     (snapshot["final_adjoint"], grid) if snapshot is not None else None
                 )
@@ -229,9 +315,13 @@ class ParameterSweepExperiment:
                     + (" | " + row["reasons"] if row["reasons"] else ""),
                     flush=True,
                 )
-            converged = len(errors) == len(config.sizes) - 1 and errors_decrease(
-                errors, config.decrease_factor_tolerance, config.absolute_error_floor
+            converged_h = len(errors_h) == len(config.sizes) - 1 and errors_decrease(
+                errors_h, config.decrease_factor_tolerance, config.absolute_error_floor
             )
+            converged_l2 = len(errors_l2) == len(config.sizes) - 1 and errors_decrease(
+                errors_l2, config.decrease_factor_tolerance, config.absolute_error_floor
+            )
+            converged = converged_h and converged_l2
             all_pass = all(row["status"] == "PASS" for row in sample_rows)
             if not converged or not all_pass:
                 if table.at[i, "status"] == "PASS":
@@ -246,5 +336,7 @@ class ParameterSweepExperiment:
                 )
             for row in sample_rows:
                 row["convergence_decreases"] = converged
+                row["convergence_decreases_h"] = converged_h
+                row["convergence_decreases_l2"] = converged_l2
             rows.extend(sample_rows)
         return pd.DataFrame(rows)

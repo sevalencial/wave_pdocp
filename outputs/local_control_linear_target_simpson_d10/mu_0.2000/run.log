@@ -1,0 +1,26 @@
+mu=0.200000 | WARNING
+absolute_residual: 6.205729e-12
+relative_residual: 1.215850e-13
+optimality_error: 6.192791e-12
+optimality_relative_error: 3.754512e-13
+terminal_error: 1.649427e-01
+relative_terminal_error: 1.649427e-02
+max_displacement_error: 5.103520e-02
+displacement_l2_error: 3.352985e-02
+relative_displacement_l2_error: 5.851006e-02
+max_velocity_error: 2.558566e-01
+control_energy: 4.217697e+00
+optimal_cost: 3.469152e+00
+zero_control_cost: 1.302553e+01
+cost_reduction: 7.336651e-01
+gramian_min_eigenvalue: -1.001054e-17
+gramian_max_eigenvalue: 7.088456e-02
+gramian_condition_number: 5.405715e+17
+system_condition_number: 8.088456e+00
+gramian_weighted_symmetry_error: 6.991975e-17
+gramian_energy_coordinate_symmetry_error: 5.458648e-16
+state_spectral_abscissa: -1.103440e+00
+state_spectral_radius: 2.408671e+02
+adjoint_norm: 1.649427e+01
+Motivos: gramian_near_singular; gramian_condition_number
+Resultados: /Users/sergio/Desktop/Tesis de Maestria/wave_pdocp/outputs/local_control_linear_target_simpson_d10/mu_0.2000

@@ -27,7 +27,12 @@ def reconstruct_control(
 
 
 def reconstruct_final_state(solution: FOMSolution) -> Array:
-    """Y*(T) = S(T) Y0 - W(T) P_T, using the fields of the actual solve."""
+    """Reconstruct the physical final state, including an affine boundary lift."""
     fields = solution.fields
     initial = np.concatenate([fields.initial_displacement, fields.initial_velocity])
-    return solution.semigroup_T @ initial - solution.gramian @ solution.final_adjoint
+    return (
+        solution.semigroup_T @ initial
+        + solution.affine_response
+        - solution.gramian @ solution.final_adjoint
+        + solution.boundary_lift_final
+    )

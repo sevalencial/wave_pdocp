@@ -94,6 +94,8 @@ def validate_fom(
             "control_adjoint",
             "gramian",
             "semigroup_T",
+            "affine_response",
+            "boundary_lift_final",
             "rhs",
             "final_adjoint",
             "residual",
@@ -113,6 +115,8 @@ def validate_fom(
         "terminal_error": d.terminal_error_norm,
         "relative_terminal_error": d.relative_terminal_error,
         "max_displacement_error": d.displacement_max_error,
+        "displacement_l2_error": d.displacement_l2_error,
+        "relative_displacement_l2_error": d.relative_displacement_l2_error,
         "max_velocity_error": d.velocity_max_error,
         "control_energy": d.control_energy,
         "optimal_cost": d.objective_value,
@@ -129,6 +133,14 @@ def validate_fom(
         "adjoint_norm": d.adjoint_norm,
     }
     result = classify_metrics(metrics, config, numerical_warnings)
+    if solution.gramian_info.convergence_status == "not_converged":
+        if result.status == "PASS":
+            result.status = "WARNING"
+        result.reasons.append("gramian_quadrature_not_converged")
+    if solution.gramian_info.propagation_relative_drift > 1e-9:
+        if result.status == "PASS":
+            result.status = "WARNING"
+        result.reasons.append("gramian_propagation_drift")
     if np.any(solution.fields.damping < 0):
         result.status = "FAIL"
         result.reasons.append("negative_damping_outside_campaign")

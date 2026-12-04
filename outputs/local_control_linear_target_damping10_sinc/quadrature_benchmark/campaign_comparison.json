@@ -1,0 +1,52 @@
+{
+  "number_of_samples": 100,
+  "max_adjoint_relative_difference_h": 2.122930961886026e-06,
+  "max_adjoint_difference_h": 2.546244879897629e-05,
+  "max_terminal_state_difference_h": 2.5462448760656676e-07,
+  "status_transitions": {
+    "PASS->PASS": 2,
+    "WARNING->WARNING": 98
+  },
+  "max_absolute_metric_changes": {
+    "terminal_error": 1.8429578918510714e-08,
+    "displacement_l2_error": 2.5710460201805452e-08,
+    "control_energy": 1.024221287337923e-06,
+    "optimal_cost": 8.20265069201298e-07,
+    "system_condition_number": 7.737082086123337e-10
+  },
+  "mean_runtime_seconds": {
+    "van_loan": 0.021980818779702493,
+    "sinc": 3.250485789629893
+  },
+  "gramian": {
+    "method": "sinc",
+    "simpson": {
+      "convergence_check": true,
+      "convergence_rtol": 1e-08,
+      "max_subintervals": 2560,
+      "n_subintervals": 320
+    },
+    "sinc": {
+      "adjoint_rtol": 1e-08,
+      "convergence_check": false,
+      "exponential_action": "expm",
+      "gramian_rtol": 1e-08,
+      "max_n": 8192,
+      "n": 2048,
+      "refinement_factors": [
+        1,
+        2,
+        4
+      ],
+      "strip_half_width": 0.04908738521234052
+    }
+  },
+  "snapshot_count": 100,
+  "accepted_count": 2,
+  "split_counts": {},
+  "accepted_mu_interval": [
+    0.0,
+    0.0030303030303030303
+  ],
+  "interpretation": "Van Loan agreement is reported with its known d=10 reference limitation; see independent Sinc qualification"
+}

@@ -1,0 +1,20 @@
+[quadrature] mu=0.2 M=20 | W=8.115e-01 P=9.730e-02 r_ref=1.160e-01 time=0.009s | WARNING
+[quadrature] mu=0.2 M=40 | W=6.931e-01 P=4.622e-02 r_ref=5.300e-02 time=0.009s | WARNING
+[quadrature] mu=0.2 M=80 | W=6.748e-01 P=1.645e-02 r_ref=1.540e-02 time=0.011s | WARNING
+[quadrature] mu=0.2 M=160 | W=2.311e-01 P=2.415e-03 r_ref=1.833e-03 time=0.015s | WARNING
+[quadrature] mu=0.2 M=320 | W=4.842e-02 P=1.211e-04 r_ref=9.087e-05 time=0.023s | WARNING
+[quadrature] mu=0.2 M=640 | W=4.456e-04 P=5.014e-06 r_ref=3.353e-06 time=0.038s | WARNING
+[quadrature] mu=0.2 M=1280 | W=2.240e-05 P=4.604e-07 r_ref=6.695e-07 time=0.067s | WARNING
+[quadrature] mu=0.2 M=2560 | W=1.333e-06 P=3.507e-07 r_ref=6.414e-07 time=0.127s | WARNING
+[quadrature] mu=0.2 M=5120 | W=3.966e-07 P=3.501e-07 r_ref=6.413e-07 time=0.243s | WARNING
+[quadrature] mu=0.2 M=10240 | W=3.966e-07 P=3.501e-07 r_ref=6.413e-07 time=0.477s | WARNING
+[quadrature] mu=0.2 M=20480 | W=3.966e-07 P=3.501e-07 r_ref=6.413e-07 time=0.961s | WARNING
+[quadrature] mu=0.2 M=40960 | W=3.966e-07 P=3.501e-07 r_ref=6.413e-07 time=1.866s | WARNING
+{
+  "phase_a_passed": false,
+  "phase_b_passed": false,
+  "first_tested_subintervals_meeting_reference_tolerance": null,
+  "common_smoke_test_subintervals": null,
+  "full_campaign_permitted": false,
+  "runtime_seconds": 5.122598292000475
+}

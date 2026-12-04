@@ -1,0 +1,30 @@
+{
+  "fecha_informe": "2026-11-12",
+  "fecha_resultados": "2026-11-11",
+  "fuente_campana_sha256": "8b6c808319f30d1dc5ba2eb3deb97405b680790fc92c4408433e25fe5c6bd147",
+  "configuracion_sha256": "6ddf8f671497b00b160bdd654c118f1d25be8ecdfc50ed9ee104865c4718fa42",
+  "sha256_archivos_fuente": {
+    "outputs/local_control_linear_target_damping10_moving_smooth_sinc/validated_snapshots.h5": "f26ff53e7e8d39f4ddcd011ac0fa26c7beb6c9b5bbefee71ad4aca88bb487e2e",
+    "outputs/metrics/fom_local_control_linear_target_damping10_moving_smooth_sinc.csv": "4f640200c20633b70e1ca02609958278f608585b5a48d4af5f78dd1208fa106d",
+    "outputs/local_control_linear_target_damping10_moving_smooth_sinc/quadrature_benchmark/convergence_mu_0.2000.csv": "e424875863d685d7412d4dbca6803255cc0e712a85235c1ee02984e710a7735f",
+    "outputs/local_control_linear_target_damping10_moving_smooth_sinc/parameter_lipschitz/pairs.csv": "3ef120806581473119ab4bc7629d255707a2e43e33ea33a4c524bd0e181cd8c3",
+    "outputs/local_control_linear_target_damping10_moving_smooth_eps025_sinc/parameter_lipschitz/pairs.csv": "1f6466428e1316298122a4675867aa10989b7f9b49e5c8267ba1d25c46fc0048",
+    "outputs/local_control_linear_target_damping10_moving_smooth_sinc/spatial_benchmark/spatial_differences.csv": "156e37d47aca8f7b1a569355b331b168dcb50bf7670a0597df7b4847e7dc7073",
+    "outputs/local_control_linear_target_damping10_moving_smooth_sinc/spatial_benchmark/quadrature_by_mesh.csv": "0bb1dec983f0edf242a714ed3deff8ea3d59766da87903cc7116c840525cffdd",
+    "outputs/local_control_linear_target_damping10_moving_smooth_sinc/quadrature_benchmark/smoke_test.csv": "5d02b23295fd786ce26195af8219c7e8d73dfcb7d43a0e7594eee1395802310b",
+    "outputs/local_control_linear_target_damping10_moving_smooth_sinc/summary.json": "50d2277ac42cf6729cb9caa7f9d681aecf1175d64232d826ff75378aff3c9a86",
+    "outputs/local_control_linear_target_damping10_moving_smooth_sinc/quadrature_benchmark/independent_campaign_adjoint_check.json": "b5be1f5cc6b7503a514948c468da7cb0e6fcf5a27732b71feb168c80a6fde7ff",
+    "outputs/local_control_linear_target_damping10_moving_smooth_sinc/quadrature_benchmark/smooth_vs_fixed_binary.json": "4fdc1e3fb2b8dd850e502ea27de4b922add95c17f7cc2a7cd35334c1ce7d4057",
+    "outputs/local_control_linear_target_damping10_moving_smooth_sinc/quadrature_benchmark/summary.json": "8b969f881b360e67a606331d080ead24d5706c42f800ae1ab31c7b3eaa79799c",
+    "outputs/local_control_linear_target_damping10_moving_smooth_eps025_sinc/quadrature_benchmark/summary.json": "6ea8c9d98dd87888587a0322b704db1c3587edc06120337c5e69f3de5843c3b8",
+    "configs/local_control_linear_target_damping10_moving_smooth_sinc.yaml": "94fa3914112f720af0d6d4fddb34c6f420b178a8878df48717c7efd9ebd3e9fb",
+    "docs/RESULTADOS_CONTROL_MOVIL_LIPSCHITZ.md": "64ed1d2a5316858a8b53f6f0a35647fe9e5c49bd7991878d6844e94bc47f7f15",
+    "src/wave_pdocp/domain/control.py": "fc6759b391b51c3f5d77d9e78ae4fe41ad0b0fb01680187a1402358c0a7a2520",
+    "src/wave_pdocp/diagnostics/control_lipschitz.py": "1bdb83bd865a88b0dd3162fe157961303218eb4292bd536fdf63100b9e09940d",
+    "src/wave_pdocp/reduction/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/wave_pdocp/surrogates/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/wave_pdocp/certification/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "nota": "Figuras redibujadas desde CSV/HDF5 existentes. El nuevo muestreo de controles es solo visual; no se repitieron campañas ni se modificaron sus artefactos.",
+  "revision_informe": "Objetivo y explicación sencilla para cada figura; balance final del proyecto."
+}

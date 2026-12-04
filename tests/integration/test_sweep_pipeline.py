@@ -81,3 +81,30 @@ def test_solve_exception_is_recorded_and_does_not_abort_remaining_cases(tmp_path
     )
     samples, _, _ = read_dataset(result.dataset_path)
     np.testing.assert_array_equal(samples["sample_id"], [0, 2, 3, 4])
+
+
+def test_local_control_linear_target_campaign_persists_new_fields(tmp_path):
+    config = SweepConfig.model_validate(
+        {
+            "discretization": {"n_interior": 12},
+            "parameter_space": {"n_samples": 3},
+            "problem_data": {
+                "initial_displacement": "sine_pi",
+                "target_displacement": "linear_x",
+                "control_region": [0.3, 0.7],
+            },
+            "mesh_refinement": {"enabled": False},
+        }
+    )
+    result = ParameterSweepExperiment(config, tmp_path).run(make_plots=False)
+    samples, metadata, _ = read_dataset(result.snapshots_path)
+    x = np.arange(1, 13) / 13
+    np.testing.assert_allclose(samples["initial_displacement"][0], np.sin(np.pi * x))
+    np.testing.assert_allclose(samples["target_displacement"][0], x)
+    np.testing.assert_array_equal(
+        samples["control_mask"][0],
+        ((x > 0.3 + 1e-14) & (x < 0.7 - 1e-14)).astype(float),
+    )
+    assert metadata["parameterization_formulas"]["target"] == "(x, 0)"
+    assert metadata["parameterization_formulas"]["control"] == [0.3, 0.7]
+    assert "displacement_l2_error" in result.diagnostics

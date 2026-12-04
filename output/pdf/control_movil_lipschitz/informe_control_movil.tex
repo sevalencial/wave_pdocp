@@ -1,0 +1,915 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage{lmodern,microtype}
+\usepackage[left=21mm,right=21mm,top=18mm,bottom=17mm,includeheadfoot,
+  headheight=14pt,headsep=7mm,footskip=10mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx,booktabs,tabularx,array,float}
+\usepackage{xcolor,tcolorbox,enumitem,titlesec,fancyhdr,lastpage}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{siunitx,xurl}
+\definecolor{tinta}{HTML}{183344}
+\definecolor{acento}{HTML}{116C75}
+\definecolor{suave}{HTML}{F0F6F7}
+\definecolor{aviso}{HTML}{A76517}
+\definecolor{gris}{HTML}{5C6770}
+\usepackage[colorlinks=true,linkcolor=acento,urlcolor=acento,
+  pdftitle={Control interior movil suave: resultados e interpretacion},
+  pdfauthor={Proyecto Wave-PDOCP}]{hyperref}
+\sisetup{output-decimal-marker={.},group-separator={\,}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\setlength{\textfloatsep}{7pt}
+\setlength{\intextsep}{6pt}
+\setlist[itemize]{leftmargin=4.5mm,itemsep=3pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=6mm,itemsep=3pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.16}
+\titleformat{\section}{\Large\bfseries\color{tinta}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{acento}}{}{0em}{}
+\titlespacing*{\section}{0pt}{0pt}{9pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{gris}WAVE-PDOCP \enspace / \enspace TESIS DE MAESTRÍA}
+\fancyhead[R]{\small\sffamily\color{gris}Resultados e interpretación}
+\fancyfoot[L]{\small\color{gris}Informe del 12 de noviembre de 2026}
+\fancyfoot[R]{\small\color{gris}\thepage\,/\,\pageref{LastPage}}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\footrulewidth}{0pt}
+\newtcolorbox{idea}[1][]{colback=suave,colframe=acento,boxrule=.45pt,
+  arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,
+  before skip=7pt,after skip=7pt,#1}
+\DeclareRobustCommand{\fuente}[1]{\textsuperscript{\hyperlink{src:#1}{[S#1]}}}
+\newcommand{\Hh}{H_h}
+\newcommand{\Uh}{U_h}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\titulofig}[2]{\caption{#1}\label{#2}}
+\newcommand{\lectura}[2]{\par\begingroup\small
+  \textbf{\color{acento}Objetivo.} #1\par
+  \textbf{\color{acento}En palabras simples.} #2\par
+  \endgroup\vspace{2pt}}
+\newcommand{\pagina}{\clearpage}
+
+\begin{document}
+
+% ------------------------------------------------------------------ 1
+\vspace*{5mm}
+{\small\sffamily\bfseries\color{acento}INFORME DE LECTURA DE RESULTADOS}\par
+\vspace{4mm}
+{\fontsize{28}{32}\selectfont\bfseries\color{tinta}
+Control interior móvil suave\par}
+\vspace{3mm}
+{\Large Resultados numéricos e interpretación de las gráficas}\par
+\vspace{4mm}
+{\color{gris}Campañas del 11 de noviembre de 2026\enspace |\enspace Documento del 12 de noviembre de 2026}
+
+\begin{idea}
+\textbf{Resultado principal.} La máscara suave permite demostrar una
+dependencia Lipschitz del operador de control, del Gramiano y del adjunto
+terminal para cada malla fija. Los cálculos Sinc del adjunto concuerdan con
+el chequeo independiente de Lyapunov, pero persisten advertencias del
+Gramiano. La campaña completa sigue sin declararse validada.
+\end{idea}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}XXX@{}}
+\toprule
+\textbf{100 parámetros} & \textbf{\num{4.13e-11}} & \textbf{100 WARNING}\\
+En $[0,0.3]$, con $N=100$ & Máximo error relativo de $P^T$ en la auditoría &
+0 PASS y 0 FAIL\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Qué cambió en el experimento}
+El control distribuido actúa en un intervalo cuya posición depende de
+$\mu$. Sus bordes se suavizan mediante una transición quintica de ancho
+físico $\varepsilon=0.05$. El amortiguamiento permanece constante e igual
+a 10. La posición es fija durante cada resolución; cambia al comparar
+problemas con parámetros distintos.
+
+\subsection*{Qué conviene entender de las figuras}
+Las gráficas responden a preguntas distintas: dónde actúa el control,
+cómo cambia el adjunto, cuánto se aproxima el estado al objetivo, qué error
+introduce la cuadratura y qué cambia al refinar la malla. Un residual pequeño
+responde solo a una de esas preguntas.
+
+\begin{tabularx}{\linewidth}{@{}p{28mm}X@{}}
+\toprule
+\textbf{Lectura} & \textbf{Contenido}\\
+Secciones 1--5 & Modelo, máscaras, control, adjuntos y estado alcanzado.\\
+Secciones 6--11 & Cuadratura, métricas, warnings, sensibilidad y mallas.\\
+Sección 12 & Auditoría de los 100 casos y decisión sobre el dataset.\\
+Apéndices A--C & Demostraciones, cotas y fuentes reproducibles.\\
+Resumen final & Qué tenemos, cómo vamos y qué falta para avanzar.\\
+\bottomrule
+\end{tabularx}
+
+\vfill
+{\small\color{gris}Alcance: el último hito de control móvil suave. Se usan los
+artefactos guardados del proyecto; no se repiten ni se modifican las campañas
+científicas para elaborar este documento. Las figuras se redibujan para
+facilitar su lectura en papel.\fuente{1}\fuente{2}}
+
+% ------------------------------------------------------------------ 2
+\pagina
+\section{El problema que estamos resolviendo}
+
+El FOM es el modelo numérico completo: nuestra referencia para comprobar
+las aproximaciones que se quieran construir después.
+El Gramiano resume el efecto del control sobre el estado final; el adjunto
+es una variable auxiliar a partir de la cual se calcula la acción óptima.
+La ecuación física, con $L=1$, es
+\begin{equation}
+ y_{\mu,tt}-\partial_x(c_\mu^2\,\partial_x y_\mu)
+       +10y_{\mu,t}=m_\mu^\varepsilon(x)u_\mu(x,t),
+ \qquad c_\mu(x)=1+\mu\sin(2\pi x).
+\end{equation}
+Los datos son $y_\mu(x,0)=\sin(\pi x)$, $y_{\mu,t}(x,0)=0$,
+$Y^T=(x,0)$, $T=2$ y $\mu\in[0,0.3]$. Se prescribe
+\[
+ y_\mu(0,t)=0,\qquad y_\mu(1,t)=g(t),\qquad
+ g(t)=3(t/T)^2-2(t/T)^3.
+\]
+La rampa derecha es un dato de frontera; el control que optimizamos es la
+fuente interior $m_\mu^\varepsilon u_\mu$.
+
+\subsection*{Por qué el estado final no coincide exactamente con el objetivo}
+Se minimiza
+\begin{equation}
+ J_\mu(u)=\frac12\int_0^T\norm{u(t)}_{\Uh}^2\,dt
+           +\frac\beta2\norm{Y_\mu(T)-Y^T}_{\Hh}^2,
+ \qquad \beta=100.
+\end{equation}
+El costo combina esfuerzo de control y error terminal. Con $\beta$ finito,
+la solución óptima puede conservar error si eliminarlo exige demasiado
+esfuerzo. Resolver con precisión este problema no obliga a que el error
+de seguimiento sea cero.
+
+\subsection*{Discretización espacial y elevación de frontera}
+Con $N$ nodos interiores y $h=1/(N+1)$, el estado tiene dimensión $2N$ y el
+control dimensión $N$. Se conservan el operador de divergencia y los
+productos internos $Q_h=\operatorname{diag}(K_h,hI)$ y $R_h=hI$.
+\textbf{El tiempo permanece continuo}: los semigrupos se evalúan mediante
+exponenciales matriciales.
+
+Usando $y=z+g(t)x$, la dinámica transformada contiene una fuerza afín.
+Su respuesta $q_\mu(T)$ se calcula con la elevación existente. La ecuación
+terminal es
+\begin{equation}\label{eq:terminal}
+ (I+\beta W_\mu)P_\mu^T=b_\mu,
+ \quad b_\mu=\beta\bigl(S_\mu(T)Z^0+q_\mu(T)-Z^T\bigr).
+\end{equation}
+Aquí $S_\mu(t)=\exp(tA_\mu)$ y $Z^T=0$ porque el objetivo de desplazamiento
+coincide con la elevación final.
+
+\begin{idea}
+\textbf{No confundir los parámetros.} $10$ es el damping físico;
+$d_{\rm strip}=\pi/64$ es la banda de Sinc; $\varepsilon=0.05$ es el ancho
+del borde del actuador; $h$ mide la malla y $n$ el truncamiento Sinc.
+Los nodos de cuadratura y las muestras usadas para dibujar controles no
+constituyen pasos temporales del FOM.
+\end{idea}
+
+% ------------------------------------------------------------------ 3
+\pagina
+\section{Cómo se desplaza y suaviza la máscara}
+
+La ley de movimiento mantiene longitud $0.4$:
+\[
+ a(\mu)=0.3+0.25(\mu-0.2),\qquad
+ b(\mu)=0.7+0.25(\mu-0.2).
+\]
+La máscara es $m_\mu^\varepsilon(x)=
+\theta((x-a(\mu))/\varepsilon)\theta((b(\mu)-x)/\varepsilon)$,
+con $\theta$ quintica, creciente y de clase $C^2$.
+
+\begin{figure}[H]
+\centering\includegraphics[width=.96\linewidth]{figuras/mascaras.pdf}
+\titulofig{Perfiles para cuatro parámetros. Puntos: valores nodales guardados.
+Líneas discontinuas: extremos del intervalo. La zona sombreada es la meseta
+de actuación plena.\fuente{2}}{fig:mascaras}
+\end{figure}
+\lectura{Comprobar dónde se aplica el control y cómo se suavizan sus bordes
+para distintos parámetros.}{Las cuatro ``ventanas'' se desplazan a la
+derecha sin cambiar de ancho. En el centro actúan por completo; en los
+bordes la actuación disminuye poco a poco hasta cero.}
+
+\begin{figure}[H]
+\centering\includegraphics[width=.96\linewidth]{figuras/mapa_mascara.pdf}
+\titulofig{Máscara de los 100 casos. Cada fila corresponde a un problema
+paramétrico distinto; el eje vertical es $\mu$, no el tiempo.\fuente{2}}{fig:mapam}
+\end{figure}
+\lectura{Ver de una sola vez si el movimiento del actuador es gradual
+en los 100 problemas.}{La franja amarilla se inclina hacia la derecha
+al subir en el gráfico. Cada fila es un parámetro distinto: el actuador
+permanece quieto durante cada simulación.}
+
+% ------------------------------------------------------------------ 4
+\pagina
+\section{Qué muestran los controles reconstruidos}
+
+Para un parámetro fijo, la optimalidad da
+\begin{equation}\label{eq:control}
+ u_\mu^*(t)=-B_\mu^\dagger
+     e^{(T-t)A_\mu^\dagger}P_\mu^T
+     =-C_\mu p_{2,\mu}(t),\qquad
+ C_\mu=\operatorname{diag}(m_\mu^\varepsilon(x_i)).
+\end{equation}
+El símbolo $p_2(t)$ representa la segunda componente del adjunto en el
+instante $t$. No es la velocidad física del estado.
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{figuras/controles.pdf}
+\titulofig{Control óptimo, muestreado en tiempo solo para visualización.
+Se emplean los adjuntos Sinc almacenados. Los cuatro paneles comparten
+escala de color; las líneas verticales marcan el soporte nominal.\fuente{2}}{fig:control}
+\end{figure}
+\lectura{Identificar en qué lugares y momentos interviene el control
+óptimo, y comparar cuatro parámetros.}{El color más intenso muestra
+actuación más fuerte, sobre todo en la segunda mitad del tiempo.
+El rojo y el azul indican signos opuestos. Fuera de las líneas del
+actuador, la actuación es cero.}
+
+El eje horizontal es posición y el vertical es tiempo. El color neutro
+indica valores próximos a cero; en los bordes la máscara atenúa el control.
+
+\subsection*{Por qué el patrón cambia con el parámetro}
+Cambian simultáneamente la dinámica $A_\mu$ y el actuador $B_\mu$.
+Por eso el campo de control no es una mera copia trasladada del primer
+panel. Las regiones de mayor intensidad muestran dónde y cuándo actúa
+el óptimo, pero el tamaño de un pico aislado no equivale a su energía total.
+
+\begin{idea}
+\textbf{Dos fuerzas distintas.} La PDE recibe $m_\mu^\varepsilon u_\mu$;
+la figura representa $u_\mu$. Además de la máscara presente en la ley
+óptima, la entrada física vuelve a multiplicarse por $m_\mu^\varepsilon$.
+Esto explica por qué $B_\mu B_\mu^\dagger$ contiene $C_\mu^2$, no $C_\mu$.
+La rampa de frontera no forma parte de estos mapas de control.
+\end{idea}
+
+% ------------------------------------------------------------------ 5
+\pagina
+\section{Cómo interpretar el adjunto terminal}
+
+$P_\mu^T=(p_{1,\mu}^T,p_{2,\mu}^T)$ es la variable que resuelve
+\eqref{eq:terminal} y determina el control. Sus componentes se relacionan con
+las dos componentes del estado mediante la métrica $Q_h$; no son, por sí
+mismas, el desplazamiento y la velocidad alcanzados.
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{figuras/mapa_adjuntos.pdf}
+\titulofig{Mapas de $p_1^T$ y $p_2^T$ para los 100 parámetros. Cada panel
+tiene su propia barra de color. No se deben comparar intensidades entre
+paneles sin leer esas escalas.\fuente{2}}{fig:mapap}
+\end{figure}
+\lectura{Seguir el cambio de las dos componentes del adjunto cuando
+varía el parámetro.}{El panel izquierdo tiene una zona central negativa;
+el derecho, una zona positiva fuerte hacia la derecha. Los colores
+cambian gradualmente entre filas. Cada panel tiene su propia escala.}
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{figuras/perfiles_adjuntos.pdf}
+\titulofig{Cortes del mapa para $\mu=0,0.1,0.2,0.3$, tomados de la malla
+uniforme de la campaña. Las diferencias de redondeo de $\mu$ son del orden
+de precisión de máquina.\fuente{2}}{fig:perfilp}
+\end{figure}
+\lectura{Comparar con detalle la forma de los adjuntos en cuatro cortes
+del mapa.}{Las curvas cambian de forma sin saltos visibles. En $p_2^T$
+el pico derecho crece y aparece una elevación izquierda al aumentar
+$\mu$. Son variables auxiliares para calcular el control, no el movimiento
+físico de la cuerda.}
+
+El adjunto ayuda al óptimo a equilibrar seguimiento y esfuerzo.
+Un pico fuera del actuador es compatible con control cero allí por el
+factor $C_\mu$. La suavidad visual no demuestra Lipschitz global.
+
+% ------------------------------------------------------------------ 6
+\pagina
+\section{Qué tan cerca queda el estado del objetivo}
+
+La reconstrucción física suma elevación, respuesta libre y respuesta afín,
+y resta $W_\mu P_\mu^T$. El objetivo es alcanzar desplazamiento lineal y
+velocidad cero, no solo una de las dos componentes.
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{figuras/estados_finales.pdf}
+\titulofig{Estados físicos finales. Las curvas de desplazamiento se aproximan
+a $x$, pero la velocidad residual es visible y el estado completo no coincide
+exactamente con el objetivo.\fuente{2}}{fig:final}
+\end{figure}
+\lectura{Comprobar cuánto se aproxima el resultado físico al desplazamiento
+y la velocidad deseados.}{Arriba, las curvas quedan cerca de la recta
+objetivo. Abajo, la velocidad todavía tiene un pico claro: el sistema
+no termina completamente en reposo. Parecerse a la recta no basta para
+cumplir todo el objetivo.}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\toprule
+\textbf{Caso $\mu=0.2$} & \textbf{Suave, móvil} & \textbf{Binario fijo}\\
+\midrule
+Costo óptimo & 3.84891 & 3.46915\\
+Soporte nominal & $(0.3,0.7)$ & $(0.3,0.7)$\\
+Error terminal $\Hh$, máscara suave & 0.179475 & ---\\
+Error de desplazamiento $L_h^2$, máscara suave & 0.037794 & ---\\
+\bottomrule
+\end{tabularx}\end{center}
+
+La norma de estado combina ambas componentes y, en el desplazamiento,
+incluye la rigidez $K_h$. La velocidad residual también pesa en el costo.
+
+\textbf{La comparación binaria no es un error del método.} A $\mu=0.2$
+coinciden los extremos, pero las máscaras difieren hasta $0.9786$ en nodos.
+Se comprobó igualdad de dinámica, datos y elevación. El nuevo actuador
+atenuado resuelve otro problema físico; su diferencia de adjuntos
+($2.1256$ en $\Hh$) y su mayor costo no son fallos de Sinc.\fuente{3}
+
+% ------------------------------------------------------------------ 7
+\pagina
+\section{Cómo sabemos que la cuadratura Sinc es precisa}
+
+Se compara $W_n$ y el adjunto asociado con un chequeo independiente por
+Lyapunov, válido para las matrices estables de estos casos. También se
+comparan refinamientos Sinc, manteniendo fija la física.
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{figuras/convergencia_sinc.pdf}
+\titulofig{Errores relativos para $N=100$, $\mu=0.2$ y
+$d_{\rm strip}=\pi/64$. Los ejes son logarítmicos. La línea discontinua
+marca la tolerancia $10^{-8}$.\fuente{4}}{fig:sinc}
+\end{figure}
+\lectura{Comprobar si aumentar n mejora la precisión del Gramiano y del
+adjunto hasta el nivel exigido.}{Ambas curvas bajan al aumentar n.
+Con 1024 están por encima de la tolerancia; con 2048 y 4096 quedan por
+debajo. Un número menor en estos gráficos significa más precisión.}
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & Nodos & Error relativo $W$ & Error relativo $P^T$ & Tiempo (s)\\
+\midrule
+1024 & 2050 & \num{5.652e-7} & \num{4.865e-8} & 1.629\\
+2048 & 4098 & \num{3.601e-10} & \num{3.100e-11} & 3.170\\
+4096 & 8194 & \num{6.713e-14} & \num{9.945e-14} & 5.786\\
+\bottomrule
+\end{tabular}\end{center}
+
+El refinamiento a 4096 confirma la elección de 2048 para este caso.
+En el nivel más fino ya influye el redondeo; tres puntos no demuestran una
+tasa universal. Los cuatro parámetros $0,0.1,0.2,0.3$ pasaron los chequeos.
+
+\subsection*{Residual propio y residual independiente}
+Para $n=2048$, el residual relativo del sistema con su propio $W_n$ es
+\num{6.23e-14}; al sustituir $W_n$ por la referencia independiente se obtiene
+\num{2.25e-11}. El primero comprueba el sistema que resolvimos; el segundo
+detecta además discrepancias de cuadratura. Ninguno mide por sí solo el
+error respecto al objetivo físico.
+
+\subsection*{Qué papel tiene Van Loan}
+En este caso conserva una discrepancia de $W$ cercana a \num{3.88e-7}
+frente a Lyapunov. Esa meseta conocida bajo damping 10 no se atribuye
+automáticamente a Sinc. La aceptación independiente se registra por
+separado; no se cambió el backend ni se relajó la tolerancia.
+Estos resultados tampoco demuestran superioridad universal frente a
+Simpson: falta una comparación con la misma máscara, tolerancia y protocolo.
+
+% ------------------------------------------------------------------ 8
+\pagina
+\section{Lectura de las métricas en los 100 parámetros}
+
+La campaña usa siempre $N=100$, $n=2048$ y $\varepsilon=0.05$. Las
+curvas describen una familia en la que cambian a la vez la velocidad de
+onda y la localización del actuador.\fuente{5}
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{figuras/desempeno.pdf}
+\titulofig{Métricas de seguimiento y esfuerzo, redibujadas del CSV de los
+100 casos. La reducción de costo se mide contra control interior nulo,
+conservando la misma rampa de frontera.}{fig:metricas}
+\end{figure}
+\lectura{Comparar cómo cambian la solución, el error y el esfuerzo de
+control a lo largo de los 100 parámetros.}{Las curvas suben de forma
+gradual. En esta familia, los parámetros mayores necesitan más esfuerzo
+y conservan más error; aun así el control mejora el costo frente a no actuar.}
+
+\begin{itemize}[itemsep=1pt,topsep=2pt]
+\item \textbf{Norma del adjunto:} mide su tamaño; crece de 15.11 a 19.81.
+\item \textbf{Error terminal:} mide cuánto falta para el estado objetivo;
+crece de 0.151 a 0.198.
+\item \textbf{Error de desplazamiento:} mira solo la posición, sin resumir
+toda la velocidad residual; pasa de 0.0328 a 0.0398.
+\item \textbf{Energía:} mide el esfuerzo total de actuar; sube de 2.44 a 5.81.
+\item \textbf{Costo:} reúne esfuerzo y error; sube de 2.36 a 4.87.
+\item \textbf{Reducción de costo:} mide el beneficio respecto a no actuar;
+es al menos 62.66\% y aumenta en estos datos.
+\end{itemize}
+
+La identidad $P^T=\beta(Y(T)-Y^T)$ explica la misma forma de las dos primeras
+curvas. Aquí varían juntos velocidad de onda y soporte; las figuras no
+separan la contribución individual de cada cambio.
+
+\begin{idea}
+Incluso en el caso con menor reducción, el costo mejora un \textbf{62.66\%}
+respecto al control interior nulo. La mejora del costo, la precisión de la
+cuadratura y la clasificación de validación son resultados distintos.
+El tiempo total de campaña fue 312.07 s y la media por caso 3.108 s.
+\end{idea}
+
+% ------------------------------------------------------------------ 9
+\pagina
+\section{Por qué hay WARNING si los residuos son pequeños}
+
+\begin{figure}[H]
+\centering\includegraphics[width=.95\linewidth]{figuras/condicionamiento.pdf}
+\titulofig{Condicionamiento y espectro en las métricas ponderadas. Las
+oscilaciones enormes de $\kappa(W)$ conviven con una variación moderada
+del sistema terminal.\fuente{5}}{fig:condicion}
+\end{figure}
+\lectura{Examinar qué cambios puede producir el actuador, la sensibilidad
+al redondeo y la estabilidad de la dinámica.}{Arriba, W resulta muy sensible
+al redondeo, pero el sistema que resolvemos es mucho menos sensible.
+Abajo aparecen cambios del estado difíciles de provocar y se confirma
+que la onda libre se apaga a largo plazo.}
+
+\textbf{Gramiano casi singular.} Sus autovalores pequeños representan
+direcciones con muy poca autoridad de control. La condición máxima es
+\num{4.36e19}; sus picos son sensibles al redondeo y no describen saltos
+físicos. Los autovalores negativos del orden de $10^{-17}$ son compatibles
+con redondeo de una matriz teóricamente semidefinida positiva.
+
+\textbf{Sistema que realmente resolvemos.} Es $I+\beta W$, cuya condición
+es moderada: los autovalores casi nulos de W se convierten en valores
+cercanos a uno al sumar I. No invertimos W. La abscisa negativa de A
+confirma estabilidad asintótica de estos casos, sin demostrar contracción
+en toda norma ni controlabilidad.
+
+\begin{figure}[H]
+\centering\includegraphics[width=.95\linewidth]{figuras/residuos.pdf}
+\titulofig{Máximos relativos: residual \num{3.76e-13}, optimalidad
+\num{1.15e-12}; ambos por debajo de $10^{-9}$.\fuente{5}}{fig:residuos}
+\end{figure}
+\lectura{Comprobar si la solución satisface las ecuaciones que resolvemos
+y la identidad de optimalidad.}{Las dos curvas quedan muy por debajo de
+la línea de tolerancia. Las ecuaciones se cumplen con alta precisión;
+esto no elimina los modos poco controlables que señalan los avisos de W.}
+
+% ------------------------------------------------------------------ 10
+\pagina
+\section{Sensibilidad en el parámetro y condición Lipschitz}
+
+La pendiente de ambos extremos es $\rho=0.25$. La transición tiene
+$\norm{\theta'}_\infty=15/8$. Como los dos factores
+de la máscara están entre cero y uno,
+\[
+ |m_\mu(x)-m_\nu(x)|\le\frac{15}{8\varepsilon}
+ \bigl(|a(\mu)-a(\nu)|+|b(\mu)-b(\nu)|\bigr).
+\]
+En los espacios ponderados usados en el proyecto,
+\begin{equation}\label{eq:lipB}
+ \norm{B_\mu-B_\nu}_{\Uh\to\Hh}
+ =\max_i|m_\mu(x_i)-m_\nu(x_i)|
+ \le\underbrace{\frac{15|\rho|}{4\varepsilon}}_{18.75}|\mu-\nu|.
+\end{equation}
+Esta es una demostración global para B, con constante independiente de $N$
+si $\varepsilon$ y $\rho$ están fijos.
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{figuras/sensibilidad.pdf}
+\titulofig{Razones $D_B$, $D_W$ y $D_P$: norma de la diferencia dividida
+por $|\mu-\nu|$. Se usan 15 pares, incluidos parámetros cercanos y no
+consecutivos. El eje horizontal es logarítmico.\fuente{6}}{fig:lip}
+\end{figure}
+\lectura{Ver cuánto cambian el actuador B, el Gramiano W y el adjunto P
+por cada unidad de cambio del parámetro, incluso para parámetros muy
+cercanos.}{Los puntos no
+se disparan al ir hacia distancias pequeñas. Todos los de B quedan bajo
+su cota teórica. W y P tienen escalas distintas y no comparten esa cota.}
+
+\textbf{Qué muestran los puntos.} El máximo observado de $D_B$ es 9.2865,
+menor que 18.75. En estos pares, $D_W$ llega a 0.5471 y $D_P$ a 43.4763.
+Un $D_P$ mayor que la cota de B no la contradice: son mapas y normas
+diferentes, y A y el lado derecho también dependen de $\mu$.
+La demostración para W y P se completa en el apéndice B; los puntos solos
+no prueban Lipschitz global.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Par $\mu,\nu$ & Distancia & $D_P$ & Contaminación empírica\\
+\midrule
+$0.2,\,0.2001$ & $10^{-4}$ & 41.8069 & \num{1.11e-5}\\
+$0.2,\,0.200001$ & $10^{-6}$ & 41.8053 & \num{1.11e-3}\\
+\bottomrule
+\end{tabular}\end{center}
+
+Si $\delta_P$ es la discrepancia absoluta con Lyapunov, el indicador
+$(\delta_P(\mu)+\delta_P(\nu))/|\mu-\nu|$ estima cuánto puede amplificarse
+el error al formar la razón. Crece al reducir la distancia. Es empírico,
+no una cota certificada; en el par más cercano sigue siendo pequeño frente
+a $D_P\simeq41.8$. No se estudiaron distancias menores que $10^{-6}$.
+
+% ------------------------------------------------------------------ 11
+\pagina
+\section{Qué cambia al reducir el ancho de transición}
+
+Se repitieron el caso representativo, cuatro parámetros y pares cercanos
+con $\varepsilon=0.025$, en un experimento separado. No se mezclaron sus
+muestras con la campaña principal ni se ejecutaron otros 100 casos.
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{figuras/comparacion_eps.pdf}
+\titulofig{Mismos pares y malla $N=100$; cambia únicamente el ancho de
+transición entre los dos estudios. Los puntos naranjas corresponden a
+bordes más estrechos.\fuente{6}\fuente{7}}{fig:eps}
+\end{figure}
+\lectura{Examinar el efecto de hacer más estrechos los bordes del actuador
+sobre la sensibilidad de B, W y P.}{Con el borde más estrecho, los máximos
+observados de B y W aumentan. Los de P no aumentan: hacer más abrupta la
+máscara no obliga a que todas las sensibilidades cambien en igual proporción.}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\toprule
+\textbf{Indicador} & $\varepsilon=0.05$ & $\varepsilon=0.025$\\
+\midrule
+Cota suficiente $L_B$ & 18.75 & 37.5\\
+Máximo observado $D_B$ & 9.28645 & 14.54022\\
+Máximo observado $D_W$ & 0.54707 & 0.65701\\
+Máximo observado $D_P$ & 43.47627 & 42.81911\\
+Costo a $\mu=0.2$ & 3.84891 & 3.63438\\
+\bottomrule
+\end{tabularx}\end{center}
+
+\subsection*{Un borde más abrupto aumenta la cota de B}
+La expresión $L_B=15|\rho|/(4\varepsilon)$ crece como $1/\varepsilon$.
+Al reducir $\varepsilon$ a la mitad se duplica la cota suficiente, pero
+no es obligatorio que se duplique una sensibilidad medida. Aquí aumentan
+los máximos observados de B y W y el máximo de P no aumenta.
+
+\subsection*{La comparación también cambia la autoridad de actuación}
+A un mismo $\mu$, la meseta unitaria es más ancha si el borde es más
+estrecho: una parte mayor del soporte recibe actuación casi completa.
+Esto ayuda a interpretar la reducción del costo observada.
+\textbf{Al variar solo $\varepsilon$, permanecen iguales $A_\mu$,
+la fuerza de elevación y $b_\mu$}; cambian B y W. En cambio, al recorrer
+el eje $\mu$ de cada estudio también cambian A y $b_\mu$.
+
+\begin{idea}
+Las dos anchuras superaron la comprobación Sinc en los cuatro parámetros.
+La comparación no justifica hacer $\varepsilon\to0$: la cota crece,
+la transición exige resolución espacial y el límite binario nodal puede
+saltar cuando el soporte cruza nodos.
+\end{idea}
+
+% ------------------------------------------------------------------ 12
+\pagina
+\section{Qué enseña el refinamiento espacial}
+
+Se mantuvo $\varepsilon=0.05$ físico en $N=50,100,200$. Se verificó la
+cuadratura antes de comparar adjuntos entre mallas.\fuente{8}
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{figuras/refinamiento.pdf}
+\titulofig{Izquierda y centro: diferencias relativas entre adjuntos tras
+interpolar la malla anterior. Derecha: nodos en cada transición; líneas
+continuas para la izquierda, discontinuas para la derecha.}{fig:malla}
+\end{figure}
+\lectura{Comprobar si el adjunto se estabiliza al refinar la malla y si
+hay suficientes nodos dentro de cada borde suave.}{Las dos diferencias
+del adjunto bajan. A la vez, cada transición pasa de 2--3 nodos a cinco
+y después a diez: una malla más fina describe mejor el borde.}
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Diferencia $\Hh$} & \multicolumn{2}{c}{Diferencia $L_h^2$}\\
+$\mu$ & $50\to100$ & $100\to200$ & $50\to100$ & $100\to200$\\
+\midrule
+0 & .011335 & .005451 & .003810 & .000944\\
+.2 & .028749 & .014292 & .004974 & .001339\\
+.3 & .036391 & .018076 & .006773 & .001745\\
+\bottomrule
+\end{tabular}\end{center}
+
+Las diferencias usan interpolación lineal con extremos homogéneos.
+Su descenso es evidencia de estabilización, no un error exacto respecto
+a la PDE ni una tasa demostrada.
+
+\begin{idea}
+\textbf{Caso que obliga a revisar n.} Para $N=200$, $\mu=0.3$:
+\begin{center}\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$n$ & Error relativo W, Lyapunov & Error relativo P, Lyapunov\\
+\midrule
+2048 & \num{3.081e-7} & \num{3.267e-11}\\
+4096 & \num{4.167e-13} & \num{2.155e-12}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Comprobar solo P habría ocultado el error de W con 2048. Se eligió 4096
+por comparación independiente de ambas cantidades; no se calculó 8192.
+La marca de refinamiento posterior sigue siendo falsa en ese último nivel.
+\end{idea}
+
+El error terminal permanece aproximadamente en $0.151$--$0.198$ por el
+compromiso con $\beta$ finito. El porcentaje dividido por
+$\norm{Y^T}_{Q_h}=\sqrt N$ no demuestra convergencia espacial.
+Los casos $N=200$ tardaron 17.2--42.2 s; algunos compartieron recursos
+con otros estudios.
+
+% ------------------------------------------------------------------ 13
+\pagina
+\section{Auditoría global y decisión sobre los datos}
+
+Los 100 adjuntos almacenados se contrastaron con el chequeo de Lyapunov
+de su mismo problema físico. Se verificaron también parámetros, campos,
+geometría del actuador y concordancia de estados entre CSV y HDF5.
+No se repitió la cuadratura Sinc de los 100 casos.\fuente{9}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+\toprule
+\textbf{Chequeo independiente} & \textbf{Máximo}\\
+\midrule
+Error relativo de $P^T$ en $\Hh$ & \num{4.126e-11}\\
+Error absoluto de $P^T$ en $\Hh$ & \num{6.365e-10}\\
+Residual relativo con W independiente & \num{3.914e-11}\\
+Residual de la ecuación de Lyapunov & \num{1.211e-13}\\
+Diferencia de estado físico final en $\Hh$ & \num{6.366e-12}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Alcance de esa auditoría.} Comprueba adjuntos, residuos y estados
+finales. No mide el error de la matriz W completa en cada uno de los 100
+parámetros. Las comparaciones completas de matrices se realizaron para
+el caso representativo, cuatro parámetros y los estudios espaciales.
+
+\subsection*{Por qué no se creó un dataset de entrenamiento}
+Hay 100 soluciones finitas y útiles para auditoría, pero ninguna es PASS
+según los umbrales vigentes. Se conserva el archivo completo con las 100
+muestras de $P^T$ y de $Y(T)$, almacenadas en matrices de forma $(100,200)$,
+además de máscaras y coeficientes. No se promovieron advertencias a
+aceptaciones ni se crearon splits.
+
+La política de cobertura exige al menos 20 PASS, al menos el 50\% del
+total, una extensión aceptada de al menos el 90\% del intervalo y ningún
+hueco superior al 10\%. Con cero PASS esos requisitos no se cumplen.
+Por eso se registra \texttt{campaign\_validated=false} y no hay archivo
+filtrado de entrenamiento.
+
+\subsection*{Qué queda establecido y qué permanece abierto}
+\begin{itemize}
+\item La regularidad Lipschitz para malla fija tiene una demostración;
+la precisión observada del adjunto tiene chequeos independientes.
+\item Las diferencias espaciales decrecen en los tres representantes;
+esto no establece uniformidad en h ni certificación de error continuo.
+\item Se mantiene el diagnóstico de direcciones débilmente controlables.
+No hubo entrenamiento de redes, reducción ni certificación de surrogate.
+\end{itemize}
+
+\begin{idea}
+\textbf{Interpretación del hito.} Se obtuvo un modelo paramétrico suave
+y una resolución precisa del problema discreto. Eso constituye un avance
+matemático y numérico, sin convertir automáticamente toda la campaña en
+un conjunto aceptado para entrenamiento.
+\end{idea}
+
+% ------------------------------------------------------------------ 14
+\pagina
+\appendix
+\section{Normas y cotas que sustentan la interpretación}
+
+Para un estado $z=(z_1,z_2)$ y un control v,
+\[
+ \norm{z}_{\Hh}^2=z^TQ_hz=z_1^TK_hz_1+h\norm{z_2}_2^2,
+ \qquad \norm{v}_{\Uh}^2=h\norm{v}_2^2.
+\]
+Los adjuntos son $A^\dagger=Q_h^{-1}A^TQ_h$ y
+$B^\dagger=R_h^{-1}B^TQ_h$. Estas expresiones describen la matemática;
+en la implementación se usan sistemas lineales y no inversas explícitas.
+Para $B=[0;C]$ resulta $B^\dagger=[0,C]$ y
+$BB^\dagger=\operatorname{diag}(0,C^2)$.\fuente{10}
+
+La transición usada en la máscara está definida por
+\[
+ \theta(s)=\begin{cases}
+  0,&s\le0,\\
+  6s^5-15s^4+10s^3,&0<s<1,\\
+  1,&s\ge1.
+ \end{cases}
+\]
+Sus dos primeras derivadas se anulan en los empalmes; en el tramo interior
+$\theta'(s)=30s^2(1-s)^2$ y su máximo es $15/8$.
+
+\subsection*{Una cota válida de la dependencia de A}
+Sea D la matriz de diferencias, incluidos los extremos homogéneos, sin
+dividir por h. El operador conservativo cumple
+\[
+ L_\mu=-h^{-2}D^T\operatorname{diag}(c_{\mu,1/2}^2)D,
+ \qquad K_h=h^{-1}D^TD.
+\]
+Se tiene $\norm{D}_2\le2$,
+$\norm{DK_h^{-1/2}}_2=\sqrt h$ y
+$|\partial_\mu c_\mu^2|\le2c_{\max}$. Como solo varía el bloque inferior
+izquierdo de A,
+\[
+ \norm{A_\mu-A_\nu}_{\Hh\to\Hh}
+ \le L_{A,h}|\mu-\nu|,\qquad L_{A,h}=4c_{\max}/h.
+\]
+Con $c_{\min}=0.7$ y $c_{\max}=1.3$, la energía
+$E_\mu=\operatorname{diag}(-hL_\mu,hI)$ es disipativa y verifica
+$c_{\min}^2Q_h\preceq E_\mu\preceq c_{\max}^2Q_h$. Por tanto,
+\[
+ \sup_{\mu,\,t\ge0}\norm{S_\mu(t)}_{\Hh\to\Hh}
+ \le S_T=c_{\max}/c_{\min}=13/7.
+\]
+
+\subsection*{La fuerza de elevación también depende de mu}
+Con $\psi_i=x_i$ y rampa de amplitud uno, su aceleración es
+\[
+ f_{\mu,i}(t)=-g''(t)\psi_i-10g'(t)\psi_i
+  +g(t)\frac{c_\mu^2(x_i+h/2)-c_\mu^2(x_i-h/2)}{h}.
+\]
+El cociente incluye la carga de frontera. Depende de A y de g, no del
+actuador. Para $\alpha=0.3$, $L=1$, $T=2$, sirven las cotas
+\begin{align*}
+ F_{\max,h}&=6/T^2+15/T+4\pi c_{\max}\alpha=13.9009,\\
+ L_{F,h}&=4\pi(1+2\alpha)=20.1062.
+\end{align*}
+Se obtienen de las cotas de $g,g',g''$, el teorema del valor medio aplicado
+a $c_\mu^2$ y $\sqrt{hN}\le1$. Así se controla también el cambio del RHS;
+no basta estudiar únicamente B cuando el mismo parámetro modifica la onda.
+
+% ------------------------------------------------------------------ 15
+\pagina
+\section{Por qué W y el adjunto son Lipschitz a malla fija}
+
+La identidad de Duhamel y la cota anterior dan
+\[
+ S_\mu(t)-S_\nu(t)=\int_0^t S_\mu(t-s)(A_\mu-A_\nu)S_\nu(s)\,ds,
+ \quad\norm{S_\mu(t)-S_\nu(t)}\le tS_T^2L_{A,h}|\mu-\nu|.
+\]
+Definiendo $G_\mu=B_\mu B_\mu^\dagger$, con $B_{\max}=1$, se tiene
+$\norm{G_\mu-G_\nu}\le2B_{\max}L_B|\mu-\nu|$. Al restar los
+integrandos de $W_\mu=\int_0^T S_\mu(t)G_\mu S_\mu(t)^\dagger dt$,
+\begin{equation}
+ L_{W,h}=T^2S_T^3B_{\max}^2L_{A,h}
+           +2TS_T^2B_{\max}L_B
+\end{equation}
+es una constante suficiente. Los dos términos de semigrupo explican el
+primer sumando y el cambio del actuador el segundo.
+
+La respuesta afín $q_\mu(T)=\int_0^T S_\mu(T-s)F_\mu(s)\,ds$ cumple
+\[
+ L_{q,h}=TS_TL_{F,h}+\tfrac12T^2S_T^2L_{A,h}F_{\max,h}.
+\]
+Como $Z^0,Z^T$ son fijos en esta familia, podemos tomar
+\begin{align*}
+ L_{b,h}&=\beta\bigl(TS_T^2L_{A,h}\norm{Z^0}+L_{q,h}\bigr),\\
+ b_{\max,h}&=\beta\bigl(S_T\norm{Z^0}+TS_TF_{\max,h}+\norm{Z^T}\bigr).
+\end{align*}
+
+W es autoadjunto y semidefinido positivo en $\Hh$, de modo que
+$\norm{(I+\beta W_\mu)^{-1}}\le1$ y $\norm{P_\mu^T}\le\norm{b_\mu}$.
+Restando los dos sistemas terminales,
+\[
+ P_\mu^T-P_\nu^T=(I+\beta W_\mu)^{-1}
+ \bigl[b_\mu-b_\nu+\beta(W_\nu-W_\mu)P_\nu^T\bigr].
+\]
+Por ello
+\begin{equation}
+ \boxed{\norm{P_\mu^T-P_\nu^T}_{\Hh}
+ \le\bigl(L_{b,h}+\beta L_{W,h}b_{\max,h}\bigr)|\mu-\nu|.}
+\end{equation}
+
+\begin{idea}
+Para $N=100$ se obtuvieron $L_{A,h}=525.2$, $L_{W,h}=13714.8$,
+$L_{b,h}\simeq\num{5.85e6}$ y $L_{P,h}\simeq\num{7.65e9}$.
+Estas cotas suficientes son muy conservadoras frente a $D_P\simeq40$.
+Su función es demostrar regularidad, no predecir ajustadamente la sensibilidad.
+Pueden crecer al refinar h o reducir $\varepsilon$.
+\end{idea}
+
+Con n y banda fijos, los nodos y pesos positivos Sinc no dependen de $\mu$.
+Su suma finita también es Lipschitz y conserva la estructura positiva
+hasta redondeo. Esto no acota por sí solo el error frente a la integral;
+de ahí los chequeos de cuadratura separados.\fuente{1}\fuente{10}
+
+% ------------------------------------------------------------------ 16
+\pagina
+\section{Fuentes, trazabilidad y reproducción}
+
+Todas las cifras proceden de artefactos locales. Las figuras se redibujaron
+desde CSV/HDF5 para mejorar la legibilidad; no se ajustaron datos ni se
+reclasificaron muestras. Los controles de la figura~\ref{fig:control} se
+muestrearon en 51 instantes usando los adjuntos Sinc guardados y los mismos
+operadores continuos en tiempo. El ZIP del informe contiene el fuente
+LaTeX, las figuras y un manifiesto de procedencia.
+
+{\small
+Directorio principal, abreviado como \textbf{B}:\\
+\path{outputs/local_control_linear_target_damping10_moving_smooth_sinc/}\\
+Segundo ancho, abreviado como \textbf{E}:\\
+\path{outputs/local_control_linear_target_damping10_moving_smooth_eps025_sinc/}
+
+\begin{description}[style=nextline,leftmargin=0pt,labelsep=0pt,itemsep=4pt]
+\item[\hypertarget{src:1}{[S1] Informe matemático del hito}]
+\path{docs/RESULTADOS_CONTROL_MOVIL_LIPSCHITZ.md}
+\item[\hypertarget{src:2}{[S2] Archivo completo de la campaña}]
+\textbf{B}/\path{validated_snapshots.h5}. Contiene parámetros, máscaras,
+coeficientes, adjuntos y estados terminales.
+\item[\hypertarget{src:3}{[S3] Actuador suave frente a binario fijo}]
+\textbf{B}/\path{quadrature_benchmark/smooth_vs_fixed_binary.json}
+\item[\hypertarget{src:4}{[S4] Convergencia y cuatro parámetros}]
+\textbf{B}/\path{quadrature_benchmark/convergence_mu_0.2000.csv};
+\textbf{B}/\path{quadrature_benchmark/smoke_test.csv}
+\item[\hypertarget{src:5}{[S5] Métricas y resumen de los 100 casos}]
+\path{outputs/metrics/fom_local_control_linear_target_damping10_moving_smooth_sinc.csv};
+\textbf{B}/\path{summary.json}
+\item[\hypertarget{src:6}{[S6] Pares de parámetros, ancho principal}]
+\textbf{B}/\path{parameter_lipschitz/pairs.csv}
+\item[\hypertarget{src:7}{[S7] Segundo ancho de transición}]
+\textbf{E}/\path{parameter_lipschitz/pairs.csv};
+\textbf{E}/\path{quadrature_benchmark/summary.json}
+\item[\hypertarget{src:8}{[S8] Refinamiento y cuadratura espacial}]
+\textbf{B}/\path{spatial_benchmark/spatial_differences.csv};
+\textbf{B}/\path{spatial_benchmark/quadrature_by_mesh.csv}
+\item[\hypertarget{src:9}{[S9] Auditoría de todos los adjuntos}]
+\textbf{B}/\path{quadrature_benchmark/independent_campaign_adjoint_check.json}
+\item[\hypertarget{src:10}{[S10] Funciones matemáticas y diagnósticos}]
+\path{src/wave_pdocp/domain/control.py};
+\path{src/wave_pdocp/diagnostics/control_lipschitz.py}
+\end{description}
+}
+
+\vfill
+{\small\color{gris}En el hito se registraron 185 pruebas aprobadas y Ruff
+limpio; se verificaron 163 archivos históricos sin cambios. Estos son
+resultados de validación de la implementación, distintos de una certificación
+matemática de todo el error numérico. Los SHA-256 de los insumos de este
+documento están en \path{datos/procedencia.json}. Para recompilar:
+\texttt{pdflatex informe\_control\_movil.tex} dos veces, desde la carpeta del
+fuente. No requiere volver a ejecutar las campañas.}
+
+\pagina
+\section*{Resumen final: qué tenemos y cómo vamos}
+\phantomsection\label{sec:balance}
+
+\subsection*{Qué tenemos hoy}
+Tenemos un modelo numérico completo de la onda 1D que calcula controles
+óptimos y permite estudiar cómo cambian con un parámetro. Conserva tiempo
+continuo, adjuntos ponderados y tres formas de calcular el Gramiano:
+Van Loan, Simpson y Sinc. El último avance añade un actuador interior
+que cambia de posición entre problemas y tiene bordes suaves.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{43mm}X@{}}
+\toprule
+\textbf{Parte del proyecto} & \textbf{Estado actual}\\
+\midrule
+Modelo físico y solver & Implementados; el hito registró 185 pruebas aprobadas.\\
+Actuador móvil suave & Implementado; regularidad Lipschitz demostrada para malla fija.\\
+Experimentos numéricos & 100 parámetros, cuatro casos de control, estudio de mallas y dos anchos de borde.\\
+Precisión del adjunto & Apoyada por la auditoría independiente de los 100 casos; error relativo máximo \num{4.13e-11}.\\
+Datos del último estudio & Esta campaña conserva el archivo de auditoría, pero todavía no genera un dataset aceptado ni splits para entrenar.\\
+Reducción y redes & Etapas futuras; no se han implementado esos modelos ni la certificación del modelo aproximado.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Cómo vamos, en palabras simples}
+La base matemática y el cálculo del control están avanzados y cuentan
+con pruebas y contrastes numéricos. Ya podemos generar soluciones y
+compararlas con precisión. Las gráficas muestran cambios graduales del
+adjunto y diferencias menores al refinar la malla.
+
+Seguimos en la fase de validación y preparación de datos. Los 100 casos
+terminaron sin fallos, pero todos conservan WARNING por el Gramiano.
+Estos avisos señalan direcciones sobre las que el actuador tiene muy poca
+capacidad de actuación y medidas sensibles al redondeo. Por eso no se
+ha declarado validada toda la campaña ni se han aceptado automáticamente
+las muestras para aprendizaje.
+
+\subsection*{Qué conviene resolver a continuación}
+\begin{enumerate}
+\item Estudiar los modos poco controlables y separar sus efectos de los
+del redondeo y de la resolución espacial.
+\item Documentar criterios de aceptación de datos y cobertura del parámetro,
+manteniendo separados precisión, seguimiento del objetivo y condicionamiento.
+\item Con esos criterios resueltos, preparar el dataset y abordar la
+comparación entre reducción de modelos y aprendizaje del adjunto.
+\end{enumerate}
+
+\begin{idea}
+\textbf{Balance.} Ya sabemos calcular y comprobar controles óptimos con
+un actuador móvil suave. El trabajo pendiente se concentra en cerrar la
+validación científica de los datos para pasar con fundamento a la etapa
+de aproximación y aprendizaje.
+\end{idea}
+
+\end{document}

@@ -38,7 +38,7 @@ software architecture, and current project state.
 ## Current priority
 
 For the current development milestone, read:
-- `docs/PARAMETER_SWEEP_FOM_TASKS.md`
+- `docs/TAREAS_CONTROL_MOVIL_LIPSCHITZ.md`
 
 ## Validation
 

@@ -1,0 +1,41 @@
+{
+  "number_of_samples": 100,
+  "max_adjoint_relative_difference_h": 1.776421784913469e-11,
+  "max_adjoint_difference_h": 6.707712452816122e-11,
+  "max_terminal_state_difference_h": 9.287198285949108e-13,
+  "status_transitions": {
+    "PASS->PASS": 18,
+    "WARNING->WARNING": 82
+  },
+  "max_absolute_metric_changes": {
+    "terminal_error": 3.234010281794042e-13,
+    "displacement_l2_error": 1.154996237540118e-13,
+    "control_energy": 7.328360140945733e-11,
+    "optimal_cost": 3.781863711083133e-11,
+    "system_condition_number": 2.5293900307588046e-09
+  },
+  "mean_runtime_seconds": {
+    "van_loan": 0.028274817040003154,
+    "simpson": 1.2507767899899045
+  },
+  "gramian": {
+    "method": "simpson",
+    "simpson": {
+      "convergence_check": true,
+      "convergence_rtol": 1e-08,
+      "max_subintervals": 40960,
+      "n_subintervals": 10240
+    }
+  },
+  "snapshot_count": 100,
+  "accepted_count": 18,
+  "split_counts": {
+    "test_indices": 2,
+    "train_indices": 13,
+    "validation_indices": 3
+  },
+  "accepted_mu_interval": [
+    0.0030303030303030303,
+    0.05454545454545454
+  ]
+}

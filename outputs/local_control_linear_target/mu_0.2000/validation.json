@@ -1,0 +1,42 @@
+{
+  "experiment": "local_control_sine_initial_linear_target",
+  "mu": 0.2,
+  "status": "WARNING",
+  "reasons": [
+    "gramian_near_singular",
+    "gramian_condition_number"
+  ],
+  "control_region": [
+    0.3,
+    0.7
+  ],
+  "right_boundary_ramp": "smoothstep",
+  "right_boundary_final_value": 1.0,
+  "initial_displacement": "sine_pi",
+  "target_displacement": "linear_x",
+  "diagnostics": {
+    "absolute_residual": 1.4338142866581824e-11,
+    "relative_residual": 6.537369111607188e-14,
+    "optimality_error": 1.4433432122979744e-11,
+    "optimality_relative_error": 4.107823286992054e-12,
+    "terminal_error": 0.03513644846574838,
+    "relative_terminal_error": 0.003513644846574835,
+    "max_displacement_error": 0.014880951736226944,
+    "displacement_l2_error": 0.010806317546237187,
+    "relative_displacement_l2_error": 0.01885717778050026,
+    "max_velocity_error": 0.008847916440697046,
+    "control_energy": 7.3812537558575215,
+    "optimal_cost": 3.7523553784680703,
+    "zero_control_cost": 240.51922609431347,
+    "cost_reduction": 0.9843989379169352,
+    "gramian_min_eigenvalue": -1.3829862371143195e-15,
+    "gramian_max_eigenvalue": 0.8577400462169122,
+    "gramian_condition_number": 1.354359330094997e+16,
+    "system_condition_number": 86.77400462169325,
+    "gramian_weighted_symmetry_error": 3.5281829550456603e-13,
+    "gramian_energy_coordinate_symmetry_error": 5.379046139132468e-13,
+    "state_spectral_abscissa": -0.03757625959858368,
+    "state_spectral_radius": 240.86712259069725,
+    "adjoint_norm": 3.5136448465746333
+  }
+}

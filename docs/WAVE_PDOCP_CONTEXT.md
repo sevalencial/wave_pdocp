@@ -2,8 +2,8 @@
 
 Este documento resume el contexto actual del proyecto de tesis **Wave-PDOCP** para que un agente de programación (por ejemplo, Codex dentro de VS Code) pueda continuar el desarrollo sin perder las decisiones matemáticas y de arquitectura ya fijadas.
 
-Las actualizaciones de implementación están en las secciones 41 y 42; la campaña
-paramétrica del 23 de septiembre de 2026 se resume en la sección 42.
+Las actualizaciones de implementación están en las secciones 41–48. La sección
+48 incorpora la cuadratura Sinc del Gramiano con damping constante 10.
 
 ---
 
@@ -1927,3 +1927,259 @@ La ejecución completa y los scripts de auditoría/construcción del dataset est
 documentados en `README.md`. El informe de resultados y sus límites está en
 `docs/PARAMETER_SWEEP_RESULTS.md`. Se aprobaron 67 pruebas y Ruff. Todavía no se
 han variado otros ingredientes físicos ni entrenado modelos neuronales.
+
+---
+
+# 43. FOM con control localizado y target lineal — 13 de octubre de 2026
+
+Esta fue la primera variante del benchmark, con frontera homogénea. Luego se
+revisó para conservar el seno inicial y compatibilizar la frontera derecha con
+el target lineal; la configuración vigente y sus resultados están en la
+sección 44. Las métricas descritas aquí son históricas y fueron regeneradas.
+
+Se añadió un segundo benchmark semidiscreto, separado del barrido anterior.
+Conserva `L=1`, `T=2`, `beta=100`, `c_mu(x)=1+mu*sin(2*pi*x/L)`,
+`d_mu(x)=0.1+0.05*cos(2*pi*x/L)` y el tiempo continuo. Usa control distribuido
+con soporte estricto `0.3 < x < 0.7`, estado inicial `(sin(pi*x), 0)` y target
+`(x, 0)`. Las condiciones de Dirichlet homogéneas en ambos extremos no
+cambian. Los perfiles se configuran fuera de `FOMSolver`; los defaults de
+perfiles y control global conservan los casos anteriores.
+
+La configuración está en `configs/local_control_linear_target.yaml`; el solve
+individual se ejecuta con `scripts/run_local_control_linear_target.py` y el
+barrido con `scripts/run_parameter_sweep.py --config
+configs/local_control_linear_target.yaml`. Las métricas, snapshots, resumen y
+figuras se guardan bajo `outputs/local_control_linear_target/` y en archivos
+CSV/HDF5 separados. Los diagnósticos ahora incluyen error de desplazamiento en
+`L2_h`, además del error terminal en `H_h`. La comparación de refinamiento
+reporta diferencias de adjuntos en ambas métricas.
+
+Se completaron 100 solves: 12 `PASS`, 88 `WARNING`, 0 `FAIL`. El residual
+relativo máximo fue `1.13e-13`, pero el Gramiano llegó a condición `1.64e18` y
+la campaña se marca `campaign_validated=false`. Para `mu=0.2`, el residual
+relativo fue `4.75e-14`; el error terminal fue `32.03 %` en `H_h` y `3.65 %`
+relativo en `L2_h`. Las diferencias de adjunto entre `N=50,100,200` no
+decrecieron, así que no se afirma convergencia espacial. El target lineal no
+respeta el trazo cero en `x=L`; por eso la norma basada en rigidez penaliza la
+discrepancia en el borde mucho más que `L2_h`. El target y el funcional se
+mantuvieron sin proyección ni modificación.
+
+El HDF5 separado guarda 12 casos `PASS` y splits `9/2/1`, pero debe considerarse
+un archivo de auditoría y no un dataset validado para entrenamiento mientras
+la campaña completa y el refinamiento no se resuelvan. No se ha entrenado una
+red neuronal. El plan, resultados y seguimiento están descritos en
+`docs/PLAN_TRABAJO_FOM_CONTROL_LOCAL_TARGET_LINEAL.md`. Se ejecutaron 71
+pruebas (`pytest`) y Ruff pasó sin errores.
+
+---
+
+# 44. Rampa de frontera compatible con el target lineal — 13 de octubre de 2026
+
+El usuario decidió conservar `y0(x)=sin(pi*x)` y hacer que la frontera
+derecha suba suavemente de 0 a 1. La condición ahora es `y(0,t)=0` y
+`y(L,t)=g(t)`, donde `g(t)=3*(t/T)^2-2*(t/T)^3`. Se cumple `g(0)=0`,
+`g(T)=1` y `g'(0)=g'(T)=0`, en concordancia con las velocidades inicial y
+terminal nulas.
+
+Para mantener el espacio de estado con frontera homogénea se usa la elevación
+`y=z+g(t)*x/L`. El estado transformado satisface una ecuación afín continua en
+tiempo; el forzamiento incluye los términos de `g''`, damping por `g'`, y el
+operador conservativo aplicado a `x/L`. Como el forzamiento es polinómico en
+tiempo, su respuesta se calcula con una exponencial matricial aumentada, sin
+time stepping. El sistema homogéneo `A`, el control `B` y el Gramiano `W` no
+cambian; sí cambia el término libre del lado derecho de la ecuación terminal.
+La reconstrucción del estado físico suma la respuesta afín y la elevación
+terminal.
+
+La configuración selecciona `right_boundary_final_value: 1.0` en
+`configs/local_control_linear_target.yaml`. Para `mu=0.2`, el error terminal
+relativo es `0.351 %` en `H_h`, `1.886 %` relativo en `L2_h`, y el residual
+relativo es `6.54e-14`. El costo se redujo `98.44 %`. El Gramiano aún tiene
+condición `1.35e16`, así que el caso sigue como `WARNING` por condicionamiento,
+no por error terminal.
+
+En el barrido de 100 parámetros hubo 18 `PASS`, 82 `WARNING` y 0 `FAIL`. La
+campaña permanece `campaign_validated=false` debido a la condición del
+Gramiano; sin embargo, las diferencias de adjuntos decrecieron en los nueve
+representantes (`mesh_all_converged=true`). El archivo de auditoría almacena 18
+casos `PASS` y splits `13/3/2`. Se volvió a ejecutar pytest: 74 pruebas pasan;
+Ruff también pasa. El plan actualizado está en
+`docs/PLAN_TRABAJO_FOM_CONTROL_LOCAL_TARGET_LINEAL.md`, sección 10.
+
+---
+
+# 45. Gramiano por Simpson y comparación localizada — 23 de octubre de 2026
+
+Se añadió `GramianConfig`, con default `van_loan`, y Simpson compuesto como
+opción seleccionable por YAML y por `FOMSolver`. Los YAML anteriores conservan
+el cálculo Van Loan. `operators/gramian_simpson.py` incluye una referencia
+directa y una implementación que propaga factores con una exponencial de
+incremento de cuadratura y acumula productos positivos en coordenadas de
+Cholesky. Se usan solves, sin inversas explícitas ni simetrización euclídea
+del Gramiano original. Se controla la deriva de propagación frente a una
+exponencial independiente en el extremo.
+
+Simpson cambia solo la evaluación de la integral del Gramiano. No altera la
+dinámica continua en tiempo, los adjuntos ponderados, el forzamiento afín y su
+respuesta `q(T)`, el target o el control interior. La rampa derecha sigue
+siendo un dato prescrito. `convergence_check=true` duplica los subintervalos
+hasta cumplir una tolerancia de diferencia operatorial ponderada o alcanzar
+el límite; registra `M` efectivo y advierte si no converge. No hace fallback.
+
+Para `mu=0.2`, `N=100`, se estudiaron `M=20,40,...,10240`. El primer valor
+ensayado que cumple `1e-8` frente a Van Loan fue `10240`: error relativo del
+Gramiano `7.05e-10` y del adjunto `7.86e-12`. El orden de diferencias sucesivas
+se aproxima a cuatro en el régimen fino. Ese `M` también pasó para
+`mu=0,0.1,0.3`. Se distinguen residual algebraico, residual con Gramiano de
+referencia, error de cuadratura y comparación espacial.
+
+Se ejecutó una campaña nueva con
+`configs/local_control_linear_target_simpson.yaml`: 100 parámetros, estado
+inicial seno, target lineal, control `(0.3,0.7)` y rampa. El chequeo automático
+usó `M=20480` para los 100 casos y los nueve representantes en `N=50,100,200`;
+todos los chequeos de cuadratura convergieron. Hubo 18 `PASS`, 82 `WARNING`,
+0 `FAIL`, igual que con Van Loan. El máximo cambio relativo de adjuntos fue
+`1.78e-11` y las diferencias espaciales decrecieron. Los avisos del Gramiano
+persisten y la campaña permanece `campaign_validated=false`.
+
+El HDF5 completo guarda 100 snapshots y el filtrado 18 `PASS`, splits `13/3/2`,
+con cobertura reducida a `mu in [0.0030303,0.0545455]`. Simpson requirió más
+tiempo: aproximadamente 179.55 s para la campaña frente a 5.63 s guardados
+para la anterior, con las salvedades de comparar ejecuciones distintas.
+Se verificó conservación byte a byte de 32 artefactos históricos.
+
+Los resultados nuevos, figuras y metadata están bajo
+`outputs/local_control_linear_target_simpson/`; los CSV y el dataset usan
+nombres específicos de Simpson. Los scripts de estudio y comparación son
+`scripts/benchmark_gramian_simpson.py` y `scripts/compare_gramian_campaigns.py`.
+El informe completo es `docs/RESULTADOS_GRAMIANO_SIMPSON_LOCAL.md`.
+Se aprobaron 111 tests y Ruff. No se implementaron modelos de reducción,
+redes o certificación del surrogate; la normalización del error relativo del
+target lineal sigue siendo un pendiente separado.
+
+---
+
+# 46. Benchmark localizado con damping constante 10 — 23 de octubre de 2026
+
+Por solicitud del usuario, `configs/local_control_linear_target_simpson.yaml`
+ahora usa `problem_data.damping: 10.0`. El perfil anterior queda disponible en
+`configs/local_control_linear_target_simpson_variable_damping.yaml`; los
+resultados anteriores se conservan. La capa de parametrización admite el
+damping constante opcional y mantiene el perfil variable como default para
+los demás experimentos. La metadata refleja la fórmula y sus cotas.
+
+Se ejecutó `mu=0.2` con Simpson, `M` efectivo 20480 y chequeo interno convergido.
+El residual relativo es `1.22e-13`, el error terminal absoluto `0.164943`, el
+error de desplazamiento L2_h `0.033530`, y la condición de I+beta W `8.08846`.
+Se mantienen avisos de casi singularidad/condición del Gramiano.
+
+La comparación con Van Loan presenta una meseta cercana a `3.97e-7`; no cumple
+el criterio `1e-8` de referencia y en esa primera etapa no se ejecutó la
+campaña completa nueva; la ejecución posterior se describe en la sección 47.
+Una verificación independiente por Lyapunov, con residual `8.53e-14`, coincide
+con Simpson a `3.20e-10` relativo en el Gramiano para `mu=0.2`, lo que señala
+pérdida de precisión de Van Loan en esta nueva configuración. No se cambió
+el backend de referencia ni se relajaron tolerancias de aceptación.
+
+El caso, estudio y comprobaciones están en
+`outputs/local_control_linear_target_simpson_d10/`. Se aprobaron 118 tests y
+Ruff; se verificaron 75 artefactos anteriores sin cambios. Los detalles están
+en `docs/BENCHMARK_LOCAL_DAMPING_10.md`.
+
+---
+
+# 47. Barrido completo con damping 10 — 23 de octubre de 2026
+
+Se ejecutaron los 100 parámetros de `configs/local_control_linear_target_simpson.yaml`,
+con `d(x)=10`, `N=100`, Simpson y refinamiento espacial de nueve representantes.
+Hubo 0 `PASS`, 100 `WARNING`, 0 `FAIL` tras el refinamiento. Los dos casos
+inicialmente PASS se reclasificaron por las advertencias de las mallas más
+finas. El máximo residual relativo fue `3.52e-13` y el máximo error relativo
+de optimalidad `1.03e-12`. La condición máxima del sistema terminal fue `9.857`,
+mientras que la del Gramiano llegó a `2.77e18`.
+
+Los 100 solves base usaron `M=20480`; las mallas `N=200` usaron `M=40960`.
+Todos los chequeos internos de cuadratura convergieron y las diferencias
+espaciales decrecieron en los nueve representantes. Las ejecuciones de
+`N=200` también generaron avisos de tiempo superior a 10 s. El tiempo total
+fue 250.41 s. Se mantiene `campaign_validated=false` y la limitación de la
+referencia Van Loan documentada en la sección 46.
+
+El HDF5 completo conserva 100 snapshots WARNING y el filtrado por PASS queda
+vacío, sin splits. Se auditó la persistencia y el damping constante guardado,
+y se verificaron 99 artefactos preexistentes sin cambios. Las salidas están
+en `outputs/local_control_linear_target_simpson_d10/`, con CSV y HDF5 de nombres
+específicos. El informe actualizado es `docs/BENCHMARK_LOCAL_DAMPING_10.md`.
+
+---
+
+# 48. Cuadratura Sinc del Gramiano — 11 de noviembre de 2026
+
+Se añadió el tercer backend opcional `sinc`, con transformación logística,
+paso `sigma=sqrt(2*pi*d_strip/n)`, índices `k=-n,...,n+1` y `2n+2` pesos
+positivos. Se acumulan factores en coordenadas de Cholesky con solves. Los
+nodos no uniformes pertenecen exclusivamente a la integral del Gramiano;
+la dinámica sigue siendo continua y el RHS afín no cambia. Van Loan conserva
+el default y Simpson se mantiene.
+
+El chequeo opcional de Sinc evalúa matrices/adjuntos en niveles finos sin
+cambiar el n devuelto. La metadata registra n, banda, nodos, sigma, tiempos,
+redondeos y errores de refinamiento. La opción de damping 10 ya existente
+se reutilizó para dos YAML hermanos, con rutas nuevas para Van Loan y Sinc.
+
+Para N=100, mu=0.2, la banda inicial pi/2 no fue suficiente hasta n=512.
+Con pi/64 y n=2048 se obtuvieron errores relativos de `3.41e-10` en W y
+`6.36e-11` en P frente al chequeo estable por Lyapunov, confirmados al refinar
+a n=4096. Los cuatro parámetros mu=0,0.1,0.2,0.3 pasaron el criterio `1e-8`.
+La meseta frente a Van Loan permanece cerca de `4e-7`; el acuerdo con esa
+referencia no se declaró validado. Los criterios independientes se registran
+separadamente y no constituyen una certificación rigurosa.
+
+Se ejecutaron 100 parámetros por método, ambos a N=100 fijo y sin refinamiento
+espacial adicional: 2 PASS, 98 WARNING, 0 FAIL. Sinc tardó 326.54 s y Van Loan
+3.51 s en esas ejecuciones. Una auditoría independiente de todos los adjuntos
+Sinc dio error relativo máximo `9.80e-11` y residual independiente `7.82e-11`.
+Cada archivo completo tiene 100 snapshots; los filtrados tienen dos PASS y
+no generan splits por falta de muestras. `campaign_validated=false`.
+
+Los YAML son `configs/local_control_linear_target_damping10_{sinc,van_loan}.yaml`.
+El informe es `docs/RESULTADOS_CUADRATURA_SINC_GRAMIANO.md`; los resultados
+usan `outputs/local_control_linear_target_damping10_{sinc,van_loan}/`.
+Se preservaron 116 artefactos/configuraciones previos. El código pasó 161
+tests y Ruff. La elección de n/banda no se extrapola a otras mallas ni elimina
+los avisos del Gramiano localizado. La tasa teórica es raíz-exponencial a
+datos fijos, con constantes que no se estimaron como cotas computables.
+
+---
+
+# 49. Actuador interior móvil Lipschitz — 11 de noviembre de 2026
+
+Se añadió `control.mode: moving_smooth`, con máscara quintica C2,
+`a(mu)=.3+.25(mu-.2)`, `b(mu)=.7+.25(mu-.2)` y ancho físico fijo eps=.05.
+Sin el nuevo bloque se conserva la máscara binaria histórica. El espacio
+de control sigue siendo R^N con R_h=hI; B-dagger=[0,C] y BB-dagger usa C^2.
+El solver, lifting, tiempo continuo y los tres backends conservan sus fórmulas.
+
+Se demostró `||B_mu-B_nu||<=18.75|mu-nu|`, con constante independiente de N
+para eps fijo, y Lipschitz de W/P para cada malla fija, incluyendo el cambio
+de A y del RHS afín. Se obtuvieron cotas explícitas de A, semigrupo y fuerza
+de elevación. Las constantes de A/W/P no se declaran uniformes en h.
+
+Se revalidó Sinc con n=1024/2048/4096, banda pi/64, Lyapunov y cuatro mu.
+La campaña principal de 100 casos N=100 tiene 0 PASS, 100 WARNING, 0 FAIL;
+312.07 s, error relativo máximo de P frente a Lyapunov 4.13e-11 y residual
+independiente 3.91e-11. El archivo completo conserva las 100 muestras; no
+se creó filtrado/splits por falta de PASS/cobertura aceptada.
+`campaign_validated=false` y los avisos del Gramiano permanecen.
+
+En nueve casos espaciales, N=50/100/200 y mu=0/.2/.3, las diferencias de P
+decrecen en H_h y L2_h. Para N=200, mu=.3, n=2048 no controla W a 1e-8
+(error 3.08e-7); n=4096 sí lo hace (4.17e-13 frente a Lyapunov).
+Ese último nivel se aceptó por referencia independiente, sin calcular 8192.
+Una segunda configuración eps=.025 se estudió por separado; no se mezclaron
+sus muestras con la campaña principal.
+
+Los nuevos YAML/outputs usan `local_control_linear_target_damping10_moving_smooth*`.
+Se preservaron 163 archivos históricos y se archivó el código de generación.
+Pasan 185 pruebas y Ruff. El informe matemático, tablas, figuras, límites
+y comandos están en `docs/RESULTADOS_CONTROL_MOVIL_LIPSCHITZ.md`.

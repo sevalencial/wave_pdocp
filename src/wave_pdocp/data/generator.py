@@ -42,4 +42,7 @@ def stack_snapshots(
         samples[name] = (
             np.stack([snapshots[i][name] for i in ids]) if ids else np.empty((0, width))
         )
+    for name in ("control_mode", "a_mu", "b_mu", "eps", "rho"):
+        if name in table:
+            samples[name] = table.set_index("sample_id").loc[ids, name].to_numpy()
     return samples

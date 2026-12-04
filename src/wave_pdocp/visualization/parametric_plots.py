@@ -29,6 +29,19 @@ def plot_representative_final_states(
             strict=True,
         )
     ):
+        control_points = grid.interior_points[
+            samples["control_mask"][indices[0]] > 0.0
+        ]
+        common_mask = np.all(samples["control_mask"][indices] == samples["control_mask"][indices[0]])
+        if control_points.size and common_mask:
+            ax.axvspan(
+                control_points[0],
+                control_points[-1],
+                color="#9aabb8",
+                alpha=0.13,
+                label="soporte del control",
+                zorder=0,
+            )
         targets = samples[target_name][indices]
         common_target = np.all(targets == targets[0])
         target_symbol = "y" if k == 0 else "v"
@@ -89,6 +102,7 @@ def plot_campaign(table, samples, grid, refinement, selected, output_dir: Path) 
     specs = [
         ("adjoint_norm", r"$\|P^T\|_{H_h}$", False),
         ("terminal_error", "Error terminal en H_h", False),
+        ("displacement_l2_error", "Error de desplazamiento en L2_h", False),
         ("control_energy", "Energía del control", False),
         ("optimal_cost", "Costo óptimo", False),
         ("gramian_condition_number", "Condición del Gramiano en H_h", True),
@@ -104,8 +118,9 @@ def plot_campaign(table, samples, grid, refinement, selected, output_dir: Path) 
         ("relative_residual", "Residual algebraico relativo", True),
         ("optimality_relative_error", "Error relativo de optimalidad", True),
     ]
-    fig, axes = plt.subplots(4, 3, figsize=(14, 13), constrained_layout=True)
-    for ax, (key, title, logarithmic) in zip(axes.flat, specs, strict=True):
+    n_rows = int(np.ceil(len(specs) / 3))
+    fig, axes = plt.subplots(n_rows, 3, figsize=(14, 3.3 * n_rows), constrained_layout=True)
+    for ax, (key, title, logarithmic) in zip(axes.flat, specs):
         values = table[key].to_numpy(dtype=float).copy()
         values[~np.isfinite(values)] = np.nan
         ax.plot(table.mu, values, color="#286db0", lw=1.6)
@@ -123,6 +138,8 @@ def plot_campaign(table, samples, grid, refinement, selected, output_dir: Path) 
         ax.set_xlabel(r"$\mu$")
         ax.grid(alpha=0.2)
         ax.tick_params(labelsize=8)
+    for ax in axes.flat[len(specs) :]:
+        ax.set_visible(False)
     counts = table.status.value_counts()
     fig.suptitle(
         f"Barrido de amplitud de c(x) — PASS {counts.get('PASS', 0)}, WARNING {counts.get('WARNING', 0)}, FAIL {counts.get('FAIL', 0)}",
@@ -133,6 +150,32 @@ def plot_campaign(table, samples, grid, refinement, selected, output_dir: Path) 
 
     if len(samples["sample_id"]) > 0:
         snapshot_index = {int(i): j for j, i in enumerate(samples["sample_id"])}
+        first = next(iter(snapshot_index.values()))
+        fig, axes = plt.subplots(1, 3, figsize=(13, 3.8), constrained_layout=True)
+        axes[0].plot(
+            grid.interior_points,
+            samples["initial_displacement"][first],
+            color="#286db0",
+        )
+        axes[0].set(title="Desplazamiento inicial", xlabel="x")
+        axes[1].plot(
+            grid.interior_points,
+            samples["target_displacement"][first],
+            color="#eb6834",
+        )
+        axes[1].set(title="Target de desplazamiento", xlabel="x")
+        axes[2].step(
+            grid.interior_points,
+            samples["control_mask"][first],
+            where="mid",
+            color="#477c58",
+        )
+        axes[2].set(title="Máscara de control", xlabel="x", ylim=(-0.05, 1.1))
+        for ax in axes:
+            ax.grid(alpha=0.2)
+        fig.savefig(output_dir / "initial_target_control_region.png", dpi=160)
+        plt.close(fig)
+
         fields = np.full((len(table), 2 * grid.n), np.nan)
         for j, row in table.iterrows():
             if row.sample_id in snapshot_index and row.status != "FAIL":
@@ -194,22 +237,29 @@ def plot_campaign(table, samples, grid, refinement, selected, output_dir: Path) 
         )
 
     if not refinement.empty:
-        fig, ax = plt.subplots(figsize=(8, 5), constrained_layout=True)
+        fig, axes = plt.subplots(1, 2, figsize=(12, 5), constrained_layout=True)
         for _, rows in refinement.groupby("sample_id"):
-            valid = rows.dropna(subset=["relative_adjoint_difference"])
-            if not valid.empty:
-                ax.loglog(
-                    valid.n_interior,
-                    valid.relative_adjoint_difference,
-                    "o-",
-                    label=f"mu={valid.mu.iloc[0]:.4f}",
-                )
-        ax.set(
-            xlabel="N de la malla fina",
-            ylabel="Diferencia relativa del adjunto en H_h",
-            title="Refinamiento espacial: interpolación gruesa → fina",
-        )
-        ax.legend(ncols=2, fontsize=8)
-        ax.grid(alpha=0.25, which="both")
+            for ax, column, ylabel in (
+                (axes[0], "relative_adjoint_difference", "Diferencia relativa en H_h"),
+                (
+                    axes[1],
+                    "relative_adjoint_difference_l2",
+                    "Diferencia relativa en L2_h",
+                ),
+            ):
+                valid = rows.dropna(subset=[column])
+                if not valid.empty:
+                    ax.loglog(
+                        valid.n_interior,
+                        valid[column],
+                        "o-",
+                        label=f"mu={valid.mu.iloc[0]:.4f}",
+                    )
+                ax.set(xlabel="N de la malla fina", ylabel=ylabel)
+                ax.grid(alpha=0.25, which="both")
+        axes[0].set_title("Refinamiento del adjunto en H_h")
+        axes[1].set_title("Refinamiento del adjunto en L2_h")
+        axes[0].legend(ncols=2, fontsize=8)
+        axes[1].legend(ncols=2, fontsize=8)
         fig.savefig(output_dir / "mesh_refinement.png", dpi=160)
         plt.close(fig)

@@ -1,0 +1,736 @@
+{
+  "number_of_samples": 100,
+  "status_counts": {
+    "PASS": 0,
+    "WARNING": 100,
+    "FAIL": 0
+  },
+  "total_runtime_seconds": 250.4053697079944,
+  "mean_fom_runtime_seconds": 1.2722960042007616,
+  "max_relative_residual": 3.515350356561043e-13,
+  "median_relative_residual": 9.269420964079204e-14,
+  "max_optimality_error": 1.542661523157079e-11,
+  "max_optimality_relative_error": 1.0337285859925464e-12,
+  "max_terminal_error": 0.19201912521893005,
+  "min_relative_terminal_error": 0.011994005879985174,
+  "max_relative_terminal_error": 0.019201912521892992,
+  "min_gramian_eigenvalue": -1.8834768310828516e-17,
+  "max_gramian_eigenvalue": 0.0885708653374668,
+  "max_gramian_condition_number": 2.7745942951830267e+18,
+  "max_system_condition_number": 9.857086533746678,
+  "max_local_parameter_sensitivity": 38.26950265553232,
+  "max_control_energy": 5.613593514599261,
+  "min_cost_reduction": 0.7073664277067536,
+  "mesh_representative_count": 9,
+  "mesh_all_converged": true,
+  "flagged_samples": [
+    {
+      "sample_id": 0,
+      "mu": 0.0,
+      "status": "WARNING",
+      "reasons": "mesh_validation_warning_or_failure"
+    },
+    {
+      "sample_id": 1,
+      "mu": 0.0030303030303030303,
+      "status": "WARNING",
+      "reasons": "mesh_validation_warning_or_failure"
+    },
+    {
+      "sample_id": 2,
+      "mu": 0.006060606060606061,
+      "status": "WARNING",
+      "reasons": "gramian_condition_number; mesh_validation_warning_or_failure"
+    },
+    {
+      "sample_id": 3,
+      "mu": 0.00909090909090909,
+      "status": "WARNING",
+      "reasons": "gramian_condition_number; mesh_validation_warning_or_failure"
+    },
+    {
+      "sample_id": 4,
+      "mu": 0.012121212121212121,
+      "status": "WARNING",
+      "reasons": "gramian_condition_number; mesh_validation_warning_or_failure"
+    },
+    {
+      "sample_id": 5,
+      "mu": 0.015151515151515152,
+      "status": "WARNING",
+      "reasons": "gramian_condition_number; mesh_validation_warning_or_failure"
+    },
+    {
+      "sample_id": 6,
+      "mu": 0.01818181818181818,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 7,
+      "mu": 0.021212121212121213,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 8,
+      "mu": 0.024242424242424242,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 9,
+      "mu": 0.02727272727272727,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 10,
+      "mu": 0.030303030303030304,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 11,
+      "mu": 0.03333333333333333,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 12,
+      "mu": 0.03636363636363636,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 13,
+      "mu": 0.03939393939393939,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 14,
+      "mu": 0.04242424242424243,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 15,
+      "mu": 0.045454545454545456,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 16,
+      "mu": 0.048484848484848485,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 17,
+      "mu": 0.051515151515151514,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 18,
+      "mu": 0.05454545454545454,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 19,
+      "mu": 0.05757575757575758,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 20,
+      "mu": 0.06060606060606061,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 21,
+      "mu": 0.06363636363636363,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 22,
+      "mu": 0.06666666666666667,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 23,
+      "mu": 0.0696969696969697,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 24,
+      "mu": 0.07272727272727272,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 25,
+      "mu": 0.07575757575757576,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 26,
+      "mu": 0.07878787878787878,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 27,
+      "mu": 0.08181818181818182,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 28,
+      "mu": 0.08484848484848485,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 29,
+      "mu": 0.08787878787878788,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 30,
+      "mu": 0.09090909090909091,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 31,
+      "mu": 0.09393939393939393,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 32,
+      "mu": 0.09696969696969697,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 33,
+      "mu": 0.1,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 34,
+      "mu": 0.10303030303030303,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 35,
+      "mu": 0.10606060606060606,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 36,
+      "mu": 0.10909090909090909,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 37,
+      "mu": 0.11212121212121212,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 38,
+      "mu": 0.11515151515151516,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 39,
+      "mu": 0.11818181818181818,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 40,
+      "mu": 0.12121212121212122,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 41,
+      "mu": 0.12424242424242424,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 42,
+      "mu": 0.12727272727272726,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 43,
+      "mu": 0.1303030303030303,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 44,
+      "mu": 0.13333333333333333,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 45,
+      "mu": 0.13636363636363635,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 46,
+      "mu": 0.1393939393939394,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 47,
+      "mu": 0.14242424242424243,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 48,
+      "mu": 0.14545454545454545,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 49,
+      "mu": 0.1484848484848485,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 50,
+      "mu": 0.15151515151515152,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number; mesh_validation_warning_or_failure"
+    },
+    {
+      "sample_id": 51,
+      "mu": 0.15454545454545454,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 52,
+      "mu": 0.15757575757575756,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 53,
+      "mu": 0.1606060606060606,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 54,
+      "mu": 0.16363636363636364,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 55,
+      "mu": 0.16666666666666666,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 56,
+      "mu": 0.1696969696969697,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 57,
+      "mu": 0.17272727272727273,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 58,
+      "mu": 0.17575757575757575,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 59,
+      "mu": 0.1787878787878788,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 60,
+      "mu": 0.18181818181818182,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 61,
+      "mu": 0.18484848484848485,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 62,
+      "mu": 0.18787878787878787,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 63,
+      "mu": 0.19090909090909092,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 64,
+      "mu": 0.19393939393939394,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 65,
+      "mu": 0.19696969696969696,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 66,
+      "mu": 0.2,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number; mesh_validation_warning_or_failure"
+    },
+    {
+      "sample_id": 67,
+      "mu": 0.20303030303030303,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 68,
+      "mu": 0.20606060606060606,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 69,
+      "mu": 0.20909090909090908,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 70,
+      "mu": 0.21212121212121213,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 71,
+      "mu": 0.21515151515151515,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 72,
+      "mu": 0.21818181818181817,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 73,
+      "mu": 0.22121212121212122,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 74,
+      "mu": 0.22424242424242424,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 75,
+      "mu": 0.22727272727272727,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 76,
+      "mu": 0.23030303030303031,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 77,
+      "mu": 0.23333333333333334,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 78,
+      "mu": 0.23636363636363636,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 79,
+      "mu": 0.23939393939393938,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 80,
+      "mu": 0.24242424242424243,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 81,
+      "mu": 0.24545454545454545,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 82,
+      "mu": 0.24848484848484848,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 83,
+      "mu": 0.2515151515151515,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 84,
+      "mu": 0.2545454545454545,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 85,
+      "mu": 0.25757575757575757,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 86,
+      "mu": 0.2606060606060606,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 87,
+      "mu": 0.2636363636363636,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 88,
+      "mu": 0.26666666666666666,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 89,
+      "mu": 0.2696969696969697,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 90,
+      "mu": 0.2727272727272727,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 91,
+      "mu": 0.27575757575757576,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 92,
+      "mu": 0.2787878787878788,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 93,
+      "mu": 0.2818181818181818,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 94,
+      "mu": 0.28484848484848485,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 95,
+      "mu": 0.2878787878787879,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 96,
+      "mu": 0.2909090909090909,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 97,
+      "mu": 0.29393939393939394,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 98,
+      "mu": 0.296969696969697,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number"
+    },
+    {
+      "sample_id": 99,
+      "mu": 0.3,
+      "status": "WARNING",
+      "reasons": "gramian_near_singular; gramian_condition_number; mesh_validation_warning_or_failure"
+    }
+  ],
+  "campaign_validated": false,
+  "split_counts": {},
+  "config": {
+    "experiment": {
+      "name": "local_control_linear_target_simpson_d10",
+      "seed": 42
+    },
+    "domain": {
+      "length": 1.0,
+      "final_time": 2.0
+    },
+    "discretization": {
+      "n_interior": 100
+    },
+    "optimal_control": {
+      "beta": 100.0
+    },
+    "gramian": {
+      "method": "simpson",
+      "simpson": {
+        "n_subintervals": 10240,
+        "convergence_check": true,
+        "convergence_rtol": 1e-08,
+        "max_subintervals": 40960
+      }
+    },
+    "parameter_space": {
+      "dimension": 1,
+      "min": 0.0,
+      "max": 0.3,
+      "n_samples": 100,
+      "sampling": "uniform_grid",
+      "parameterization": "wave_speed_sine_amplitude_v1"
+    },
+    "problem_data": {
+      "initial_displacement": "sine_pi",
+      "target_displacement": "linear_x",
+      "control_region": [
+        0.3,
+        0.7
+      ],
+      "right_boundary_final_value": 1.0,
+      "damping": 10.0
+    },
+    "validation": {
+      "safe_epsilon": 1e-15,
+      "relative_residual_tolerance": 1e-09,
+      "optimality_tolerance": 1e-09,
+      "weighted_symmetry_tolerance": 1e-09,
+      "positivity_tolerance": 1e-10,
+      "cost_tolerance": 1e-10,
+      "spectral_tolerance": 1e-09,
+      "gramian_condition_warning": 10000000000.0,
+      "system_condition_warning": 100000000.0,
+      "near_zero_eigenvalue_warning": 1e-12,
+      "control_energy_warning": 1000000.0,
+      "relative_terminal_error_warning": 0.1,
+      "runtime_warning_seconds": 10.0,
+      "sensitivity_outlier_factor": 10.0
+    },
+    "mesh_refinement": {
+      "enabled": true,
+      "sizes": [
+        50,
+        100,
+        200
+      ],
+      "representative_samples": 8,
+      "anchor_parameters": [
+        0.2
+      ],
+      "decrease_factor_tolerance": 1.05,
+      "absolute_error_floor": 1e-08
+    },
+    "dataset": {
+      "format": "hdf5",
+      "version": "1.3-local-linear-target-simpson-d10",
+      "split_strategy": "random",
+      "fractions": [
+        0.75,
+        0.15,
+        0.1
+      ]
+    },
+    "outputs": {
+      "dataset": "data/datasets/wave_pdocp_fom_local_control_linear_target_simpson_d10.h5",
+      "snapshots": "outputs/local_control_linear_target_simpson_d10/validated_snapshots.h5",
+      "metrics": "outputs/metrics/fom_local_control_linear_target_simpson_d10.csv",
+      "refinement": "outputs/metrics/fom_local_control_linear_target_simpson_d10_mesh_refinement.csv",
+      "summary": "outputs/local_control_linear_target_simpson_d10/summary.json",
+      "figures": "outputs/local_control_linear_target_simpson_d10/figures"
+    }
+  },
+  "dataset_path": "/Users/sergio/Desktop/Tesis de Maestria/wave_pdocp/data/datasets/wave_pdocp_fom_local_control_linear_target_simpson_d10.h5",
+  "gramian": {
+    "method": "simpson",
+    "simpson": {
+      "n_subintervals": 10240,
+      "convergence_check": true,
+      "convergence_rtol": 1e-08,
+      "max_subintervals": 40960
+    }
+  },
+  "gramian_effective_subinterval_counts": {
+    "20480": 100
+  },
+  "gramian_not_converged_count": 0,
+  "gramian_mesh_not_converged_count": 0
+}

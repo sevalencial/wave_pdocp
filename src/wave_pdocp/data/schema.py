@@ -18,6 +18,8 @@ METRIC_COLUMNS = (
     "terminal_error",
     "relative_terminal_error",
     "max_displacement_error",
+    "displacement_l2_error",
+    "relative_displacement_l2_error",
     "max_velocity_error",
     "control_energy",
     "optimal_cost",
@@ -58,6 +60,16 @@ def validate_dataset_arrays(samples: dict, metadata: dict, splits: dict) -> None
         {"PASS", "WARNING", "FAIL"}
     ):
         raise ValueError("Estados inválidos")
+    if metadata.get("control", {}).get("mode") == "moving_smooth":
+        for name in ("a_mu", "b_mu", "eps", "rho"):
+            if samples[name].shape != (m,) or not np.all(np.isfinite(samples[name])):
+                raise ValueError(f"Proveniencia inválida del actuador: {name}")
+        if samples["control_mode"].shape != (m,) or np.any(
+            samples["control_mode"] != "moving_smooth"
+        ):
+            raise ValueError("Modo del actuador inválido")
+        if np.any(samples["control_mask"] < 0) or np.any(samples["control_mask"] > 1):
+            raise ValueError("Máscara suave fuera de [0,1]")
     if metadata.get("role") == "training_dataset" and np.any(
         samples["status"] != "PASS"
     ):

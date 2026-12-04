@@ -1,0 +1,33 @@
+{
+  "fecha": "2026-11-12",
+  "revision": "Lectura sencilla de todas las figuras y resumen final",
+  "paginas": 17,
+  "figuras": 13,
+  "figuras_con_objetivo_y_lectura_sencilla": 13,
+  "resumen_final_en_ultima_pagina": true,
+  "paginas_revisadas_visualmente": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "ultima_pagina_revisada_tras_ajuste_final": 17,
+  "compilacion": "pdflatex, dos pasadas",
+  "avisos_de_compilacion": 0,
+  "insumos_verificados_sin_modificar": 20,
+  "sha256_pdf": "9cbbdf5fe23cd859d9a010517f623b679d13898032648d67e0e12dc4e06d6273",
+  "nota": "Se actualizó solo el informe y su paquete de fuentes; no se modificaron ni repitieron los resultados científicos."
+}

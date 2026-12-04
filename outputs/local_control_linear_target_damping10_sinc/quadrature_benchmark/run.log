@@ -1,0 +1,41 @@
+[sinc] strip=1.5708 n=4 nodes=10 | W_VL=6.973e-01 W_ind=6.973e-01 P_ind=2.896e-01 time=0.016s | WARNING
+[sinc] strip=1.5708 n=8 nodes=18 | W_VL=6.183e-01 W_ind=6.183e-01 P_ind=2.505e-01 time=0.022s | WARNING
+[sinc] strip=1.5708 n=16 nodes=34 | W_VL=5.554e-01 W_ind=5.554e-01 P_ind=1.329e-01 time=0.035s | WARNING
+[sinc] strip=1.5708 n=32 nodes=66 | W_VL=4.891e-01 W_ind=4.891e-01 P_ind=9.452e-02 time=0.062s | WARNING
+[sinc] strip=1.5708 n=64 nodes=130 | W_VL=3.463e-01 W_ind=3.463e-01 P_ind=7.058e-02 time=0.113s | WARNING
+[sinc] strip=1.5708 n=128 nodes=258 | W_VL=2.880e-01 W_ind=2.880e-01 P_ind=4.598e-02 time=0.215s | WARNING
+[sinc] strip=1.5708 n=256 nodes=514 | W_VL=1.966e-01 W_ind=1.966e-01 P_ind=3.043e-02 time=0.338s | WARNING
+[sinc] strip=1.5708 n=512 nodes=1026 | W_VL=1.334e-01 W_ind=1.334e-01 P_ind=1.897e-02 time=0.547s | WARNING
+[sinc] strip=0.0490874 n=4 nodes=10 | W_VL=9.903e-01 W_ind=9.903e-01 P_ind=9.779e-01 time=0.015s | WARNING
+[sinc] strip=0.0490874 n=8 nodes=18 | W_VL=9.646e-01 W_ind=9.646e-01 P_ind=7.996e-01 time=0.024s | WARNING
+[sinc] strip=0.0490874 n=16 nodes=34 | W_VL=8.495e-01 W_ind=8.495e-01 P_ind=4.454e-01 time=0.041s | WARNING
+[sinc] strip=0.0490874 n=32 nodes=66 | W_VL=5.926e-01 W_ind=5.926e-01 P_ind=1.146e-01 time=0.073s | WARNING
+[sinc] strip=0.0490874 n=64 nodes=130 | W_VL=2.646e-01 W_ind=2.646e-01 P_ind=3.732e-02 time=0.136s | WARNING
+[sinc] strip=0.0490874 n=128 nodes=258 | W_VL=5.361e-02 W_ind=5.361e-02 P_ind=9.050e-03 time=0.253s | WARNING
+[sinc] strip=0.0490874 n=256 nodes=514 | W_VL=4.899e-03 W_ind=4.899e-03 P_ind=7.121e-04 time=0.477s | WARNING
+[sinc] strip=0.0490874 n=512 nodes=1026 | W_VL=9.729e-05 W_ind=9.720e-05 P_ind=1.811e-05 time=0.906s | WARNING
+[sinc] strip=0.0490874 n=1024 nodes=2050 | W_VL=7.209e-07 W_ind=5.354e-07 P_ind=9.977e-08 time=1.743s | WARNING
+[sinc] strip=0.0490874 n=2048 nodes=4098 | W_VL=3.966e-07 W_ind=3.411e-10 P_ind=6.356e-11 time=3.391s | WARNING
+[sinc] strip=0.0490874 n=4096 nodes=8194 | W_VL=3.966e-07 W_ind=6.924e-14 P_ind=1.703e-13 time=6.228s | WARNING
+[smoke Sinc] mu=0 n=2048 | W_ind=4.835e-10 P_ind=9.800e-11 qualified=True | PASS
+[smoke Sinc] mu=0.1 n=2048 | W_ind=4.135e-10 P_ind=8.201e-11 qualified=True | WARNING
+[smoke Sinc] mu=0.2 n=2048 | W_ind=3.411e-10 P_ind=6.356e-11 qualified=True | WARNING
+[smoke Sinc] mu=0.3 n=2048 | W_ind=2.730e-10 P_ind=4.654e-11 qualified=True | WARNING
+{
+  "first_qualified_tested_n": 2048,
+  "strip_half_width": 0.04908738521234052,
+  "phase_a_independent_checks_passed": true,
+  "phase_b_independent_checks_passed": true,
+  "cost_check_passed": true,
+  "full_campaign_permitted": true,
+  "van_loan_tolerance_passed": false,
+  "acceptance_reference": "explicit stable Lyapunov check and successive Sinc refinements; Van Loan reported separately",
+  "cost_limit_seconds": 10.0,
+  "lyapunov_check": {
+    "method": "finite_horizon_lyapunov_check",
+    "state_spectral_abscissa": -1.103440195888302,
+    "lyapunov_relative_residual": 8.528960077826054e-14,
+    "finite_horizon_relative_residual": 8.528631574278528e-14
+  },
+  "runtime_seconds": 58.808879499993054
+}

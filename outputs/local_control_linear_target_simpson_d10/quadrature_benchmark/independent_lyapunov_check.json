@@ -1,0 +1,33 @@
+{
+  "damping": 10.0,
+  "gramian_info": {
+    "gramian_method": "simpson",
+    "gramian_requested_subintervals": 10240,
+    "gramian_effective_subintervals": 20480,
+    "gramian_delta_t_q": 9.765625e-05,
+    "gramian_convergence_check": true,
+    "gramian_convergence_rtol": 1e-08,
+    "gramian_convergence_status": "converged",
+    "gramian_relative_refinement_error": 4.808064306597302e-09,
+    "gramian_propagation_relative_drift": 1.0699069976919689e-11,
+    "gramian_assembly_seconds": 1.4553297910024412
+  },
+  "simpson_vs_lyapunov": {
+    "gramian_operator_error": 2.270490968025315e-11,
+    "gramian_relative_operator_error": 3.2030824892359464e-10,
+    "gramian_frobenius_error": 8.667743346453177e-11,
+    "gramian_relative_frobenius_error": 2.0335803155496994e-10
+  },
+  "van_loan_vs_lyapunov": {
+    "gramian_operator_error": 2.8110588376038616e-08,
+    "gramian_relative_operator_error": 3.9656856009305607e-07,
+    "gramian_frobenius_error": 2.811172920246653e-08,
+    "gramian_relative_frobenius_error": 6.595425920818524e-08
+  },
+  "lyapunov_equation_relative_residual": 8.528960077826055e-14,
+  "finite_horizon_identity_relative_residual": {
+    "simpson": 5.56574460734541e-09,
+    "van_loan": 6.08735445250728e-08,
+    "lyapunov": 8.548989619635928e-14
+  }
+}

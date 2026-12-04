@@ -1,0 +1,9 @@
+{
+  "same_speed_damping_initial_target_lifting": true,
+  "same_nominal_support_at_mu_point2": true,
+  "mask_infinity_difference": 0.9785975268287312,
+  "adjoint_physical_problem_difference_h": 2.1256051204061612,
+  "moving_smooth_cost": 3.848907781488184,
+  "fixed_binary_cost": 3.4691523179622408,
+  "interpretation": "different actuators: this difference is physical, not a quadrature error"
+}

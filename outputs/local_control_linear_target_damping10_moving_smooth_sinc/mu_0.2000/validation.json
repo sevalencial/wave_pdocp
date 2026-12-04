@@ -1,0 +1,291 @@
+{
+  "experiment": "local_control_linear_target_damping10_moving_smooth_sinc",
+  "mu": 0.2,
+  "status": "WARNING",
+  "reasons": [
+    "gramian_near_singular",
+    "gramian_condition_number"
+  ],
+  "control_region": [
+    0.3,
+    0.7
+  ],
+  "metadata": {
+    "created_at_utc": "2026-11-11T22:10:33.350178+00:00",
+    "git_commit": "ecd17e2f88f86c082a1a2d0714c493f756e1f5f3",
+    "git_dirty": true,
+    "source_sha256": "8b6c808319f30d1dc5ba2eb3deb97405b680790fc92c4408433e25fe5c6bd147",
+    "config_sha256": "6ddf8f671497b00b160bdd654c118f1d25be8ecdfc50ed9ee104865c4718fa42",
+    "config": {
+      "experiment": {
+        "name": "local_control_linear_target_damping10_moving_smooth_sinc",
+        "seed": 42
+      },
+      "domain": {
+        "length": 1.0,
+        "final_time": 2.0
+      },
+      "discretization": {
+        "n_interior": 100
+      },
+      "optimal_control": {
+        "beta": 100.0
+      },
+      "control": {
+        "mode": "moving_smooth",
+        "moving_smooth": {
+          "base_interval": [
+            0.3,
+            0.7
+          ],
+          "reference_mu": 0.2,
+          "shift_per_unit_mu": 0.25,
+          "transition_width": 0.05,
+          "profile": "quintic_smoothstep",
+          "parameter_component": 0
+        }
+      },
+      "gramian": {
+        "method": "sinc",
+        "simpson": {
+          "n_subintervals": 320,
+          "convergence_check": true,
+          "convergence_rtol": 1e-08,
+          "max_subintervals": 2560
+        },
+        "sinc": {
+          "n": 2048,
+          "strip_half_width": 0.04908738521234052,
+          "convergence_check": false,
+          "refinement_factors": [
+            1,
+            2,
+            4
+          ],
+          "gramian_rtol": 1e-08,
+          "adjoint_rtol": 1e-08,
+          "max_n": 8192,
+          "exponential_action": "expm"
+        }
+      },
+      "parameter_space": {
+        "dimension": 1,
+        "min": 0.0,
+        "max": 0.3,
+        "n_samples": 100,
+        "sampling": "uniform_grid",
+        "parameterization": "wave_speed_sine_amplitude_v1"
+      },
+      "problem_data": {
+        "initial_displacement": "sine_pi",
+        "target_displacement": "linear_x",
+        "control_region": [
+          0.3,
+          0.7
+        ],
+        "right_boundary_final_value": 1.0,
+        "damping": 10.0
+      },
+      "validation": {
+        "safe_epsilon": 1e-15,
+        "relative_residual_tolerance": 1e-09,
+        "optimality_tolerance": 1e-09,
+        "weighted_symmetry_tolerance": 1e-09,
+        "positivity_tolerance": 1e-10,
+        "cost_tolerance": 1e-10,
+        "spectral_tolerance": 1e-09,
+        "gramian_condition_warning": 10000000000.0,
+        "system_condition_warning": 100000000.0,
+        "near_zero_eigenvalue_warning": 1e-12,
+        "control_energy_warning": 1000000.0,
+        "relative_terminal_error_warning": 0.1,
+        "runtime_warning_seconds": 10.0,
+        "sensitivity_outlier_factor": 10.0
+      },
+      "mesh_refinement": {
+        "enabled": false,
+        "sizes": [
+          50,
+          100,
+          200
+        ],
+        "representative_samples": 8,
+        "anchor_parameters": [
+          0.2
+        ],
+        "decrease_factor_tolerance": 1.05,
+        "absolute_error_floor": 1e-08
+      },
+      "dataset": {
+        "format": "hdf5",
+        "version": "1.5-moving-smooth-sinc",
+        "split_strategy": "random",
+        "fractions": [
+          0.75,
+          0.15,
+          0.1
+        ],
+        "acceptance_policy": "parameter_coverage"
+      },
+      "outputs": {
+        "dataset": "data/datasets/wave_pdocp_fom_local_control_linear_target_damping10_moving_smooth_sinc.h5",
+        "snapshots": "outputs/local_control_linear_target_damping10_moving_smooth_sinc/validated_snapshots.h5",
+        "metrics": "outputs/metrics/fom_local_control_linear_target_damping10_moving_smooth_sinc.csv",
+        "refinement": "outputs/metrics/fom_local_control_linear_target_damping10_moving_smooth_sinc_mesh_refinement.csv",
+        "summary": "outputs/local_control_linear_target_damping10_moving_smooth_sinc/summary.json",
+        "figures": "outputs/local_control_linear_target_damping10_moving_smooth_sinc/figures"
+      }
+    },
+    "problem_data": {
+      "initial_displacement": "sine_pi",
+      "target_displacement": "linear_x",
+      "control_region": [
+        0.3,
+        0.7
+      ],
+      "right_boundary_final_value": 1.0,
+      "damping": 10.0
+    },
+    "control": {
+      "mode": "moving_smooth",
+      "moving_smooth": {
+        "base_interval": [
+          0.3,
+          0.7
+        ],
+        "reference_mu": 0.2,
+        "shift_per_unit_mu": 0.25,
+        "transition_width": 0.05,
+        "profile": "quintic_smoothstep",
+        "parameter_component": 0
+      },
+      "a_formula": "a0 + rho*(mu[0]-reference_mu)",
+      "b_formula": "b0 + rho*(mu[0]-reference_mu)",
+      "mask_formula": "theta((x-a)/eps)*theta((b-x)/eps)",
+      "theta": "0 for s<=0; 6*s^5-15*s^4+10*s^3 for 0<s<1; 1 for s>=1",
+      "lipschitz_B": 18.75,
+      "epsilon_fixed_across_parameters_and_meshes": true
+    },
+    "gramian": {
+      "method": "sinc",
+      "simpson": {
+        "n_subintervals": 320,
+        "convergence_check": true,
+        "convergence_rtol": 1e-08,
+        "max_subintervals": 2560
+      },
+      "sinc": {
+        "n": 2048,
+        "strip_half_width": 0.04908738521234052,
+        "convergence_check": false,
+        "refinement_factors": [
+          1,
+          2,
+          4
+        ],
+        "gramian_rtol": 1e-08,
+        "adjoint_rtol": 1e-08,
+        "max_n": 8192,
+        "exponential_action": "expm"
+      }
+    },
+    "gramian_quadrature_interpretation": "optional successive-refinement indicator, not a rigorous certificate; continuous-time state dynamics and affine boundary response unchanged",
+    "sinc_quadrature_interpretation": "fixed n, 2*n+2 logit nodes with k=-n,...,n+1; optional refinements check W and P without changing returned n; strip_half_width is not damping; root-exponential theory at fixed spatial grid, no rigorous computed certificate",
+    "grid_size": 100,
+    "domain_length": 1.0,
+    "final_time": 2.0,
+    "beta": 100.0,
+    "parameter_dimension": 1,
+    "parameter_space": {
+      "lower": [
+        0.0
+      ],
+      "upper": [
+        0.3
+      ]
+    },
+    "parameterization_name": "wave_speed_sine_amplitude_v1",
+    "parameterization_formulas": {
+      "c": "1 + mu[0]*sin(2*pi*x/L)",
+      "d": "10.0",
+      "target": "(x, 0)",
+      "initial": "(sin(pi*x/L), 0)",
+      "control": "theta((x-a)/eps)*theta((b-x)/eps)",
+      "left_boundary": "0",
+      "right_boundary": "b*(3*(t/T)^2 - 2*(t/T)^3)"
+    },
+    "physical_bounds": {
+      "c_min": 0.7,
+      "c_max": 1.3,
+      "d_min": 10.0,
+      "d_max": 10.0,
+      "lipschitz_c": 1.0
+    },
+    "dataset_version": "1.5-moving-smooth-sinc",
+    "role": "validated_snapshot_archive",
+    "relative_metrics_epsilon": 1e-15,
+    "split_interpretation": "random interpolation within parameter interval; no extrapolation claim"
+  },
+  "control": {
+    "control_mode": "moving_smooth",
+    "a_mu": 0.3,
+    "b_mu": 0.7,
+    "eps": 0.05,
+    "rho": 0.25
+  },
+  "right_boundary_ramp": "smoothstep",
+  "right_boundary_final_value": 1.0,
+  "initial_displacement": "sine_pi",
+  "target_displacement": "linear_x",
+  "diagnostics": {
+    "absolute_residual": 3.0140801057119573e-12,
+    "relative_residual": 5.9053021980153e-14,
+    "optimality_error": 3.724027638104004e-12,
+    "optimality_relative_error": 2.0749552664007337e-13,
+    "terminal_error": 0.17947508066348777,
+    "relative_terminal_error": 0.017947508066348764,
+    "max_displacement_error": 0.05831817124872085,
+    "displacement_l2_error": 0.03779385324430823,
+    "relative_displacement_l2_error": 0.0659508113276032,
+    "max_velocity_error": 0.2627816823680974,
+    "control_energy": 4.476685105059824,
+    "optimal_cost": 3.848907781488184,
+    "zero_control_cost": 13.025527826598172,
+    "cost_reduction": 0.7045104173338218,
+    "gramian_min_eigenvalue": -3.657974998002902e-18,
+    "gramian_max_eigenvalue": 0.0671410118783139,
+    "gramian_condition_number": 1.3164776363174514e+17,
+    "system_condition_number": 7.714101187831395,
+    "gramian_weighted_symmetry_error": 1.0083437800501747e-16,
+    "gramian_energy_coordinate_symmetry_error": 6.777587770600667e-16,
+    "state_spectral_abscissa": -1.103440195888569,
+    "state_spectral_radius": 240.8671302525991,
+    "adjoint_norm": 17.947508066348757
+  },
+  "gramian": {
+    "method": "sinc",
+    "requested_subintervals": 0,
+    "effective_subintervals": 0,
+    "delta_t_q": 0.0,
+    "convergence_check": false,
+    "convergence_rtol": 1e-08,
+    "convergence_status": "not_checked",
+    "relative_refinement_error": null,
+    "propagation_relative_drift": 0.0,
+    "assembly_seconds": 3.148668292007642,
+    "sinc_n": 2048,
+    "sinc_node_count": 4098,
+    "sinc_strip_half_width": 0.04908738521234052,
+    "sinc_sigma": 0.01227184630308513,
+    "sinc_exponential_action": "expm",
+    "sinc_exponential_evaluations": 4098,
+    "sinc_total_exponential_evaluations": 4098,
+    "sinc_rounded_left_nodes": 0,
+    "sinc_rounded_right_nodes": 0,
+    "sinc_zero_weights": 0,
+    "sinc_refinement_ns": "2048",
+    "sinc_max_n": 8192,
+    "adjoint_rtol": 1e-08,
+    "relative_refinement_adjoint_error": null
+  }
+}

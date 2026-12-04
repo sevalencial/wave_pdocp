@@ -1,0 +1,6 @@
+{
+  "method": "finite_horizon_lyapunov_check",
+  "state_spectral_abscissa": -1.103440195888302,
+  "lyapunov_relative_residual": 8.528960077826054e-14,
+  "finite_horizon_relative_residual": 8.528631574278528e-14
+}

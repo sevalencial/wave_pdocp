@@ -1,0 +1,293 @@
+{
+  "metadata": {
+    "created_at_utc": "2026-10-23T19:42:20.543271+00:00",
+    "git_commit": "ecd17e2f88f86c082a1a2d0714c493f756e1f5f3",
+    "git_dirty": true,
+    "source_sha256": "34fcab182d27e2d325ec6c223df844c838a9069f4d5c11bb70c793c3fb13f564",
+    "config_sha256": "7d4bf115e7eb4f86eddbb5c83e376526a7285c17f9fca1d66a5aee008614ae01",
+    "config": {
+      "experiment": {
+        "name": "local_control_linear_target_simpson",
+        "seed": 42
+      },
+      "domain": {
+        "length": 1.0,
+        "final_time": 2.0
+      },
+      "discretization": {
+        "n_interior": 100
+      },
+      "optimal_control": {
+        "beta": 100.0
+      },
+      "gramian": {
+        "method": "simpson",
+        "simpson": {
+          "n_subintervals": 10240,
+          "convergence_check": true,
+          "convergence_rtol": 1e-08,
+          "max_subintervals": 40960
+        }
+      },
+      "parameter_space": {
+        "dimension": 1,
+        "min": 0.0,
+        "max": 0.3,
+        "n_samples": 100,
+        "sampling": "uniform_grid",
+        "parameterization": "wave_speed_sine_amplitude_v1"
+      },
+      "problem_data": {
+        "initial_displacement": "sine_pi",
+        "target_displacement": "linear_x",
+        "control_region": [
+          0.3,
+          0.7
+        ],
+        "right_boundary_final_value": 1.0
+      },
+      "validation": {
+        "safe_epsilon": 1e-15,
+        "relative_residual_tolerance": 1e-09,
+        "optimality_tolerance": 1e-09,
+        "weighted_symmetry_tolerance": 1e-09,
+        "positivity_tolerance": 1e-10,
+        "cost_tolerance": 1e-10,
+        "spectral_tolerance": 1e-09,
+        "gramian_condition_warning": 10000000000.0,
+        "system_condition_warning": 100000000.0,
+        "near_zero_eigenvalue_warning": 1e-12,
+        "control_energy_warning": 1000000.0,
+        "relative_terminal_error_warning": 0.1,
+        "runtime_warning_seconds": 10.0,
+        "sensitivity_outlier_factor": 10.0
+      },
+      "mesh_refinement": {
+        "enabled": true,
+        "sizes": [
+          50,
+          100,
+          200
+        ],
+        "representative_samples": 8,
+        "anchor_parameters": [
+          0.2
+        ],
+        "decrease_factor_tolerance": 1.05,
+        "absolute_error_floor": 1e-08
+      },
+      "dataset": {
+        "format": "hdf5",
+        "version": "1.2-local-linear-target-simpson",
+        "split_strategy": "random",
+        "fractions": [
+          0.75,
+          0.15,
+          0.1
+        ]
+      },
+      "outputs": {
+        "dataset": "data/datasets/wave_pdocp_fom_local_control_linear_target_simpson.h5",
+        "snapshots": "outputs/local_control_linear_target_simpson/validated_snapshots.h5",
+        "metrics": "outputs/metrics/fom_local_control_linear_target_simpson.csv",
+        "refinement": "outputs/metrics/fom_local_control_linear_target_simpson_mesh_refinement.csv",
+        "summary": "outputs/local_control_linear_target_simpson/summary.json",
+        "figures": "outputs/local_control_linear_target_simpson/figures"
+      }
+    },
+    "problem_data": {
+      "initial_displacement": "sine_pi",
+      "target_displacement": "linear_x",
+      "control_region": [
+        0.3,
+        0.7
+      ],
+      "right_boundary_final_value": 1.0
+    },
+    "gramian": {
+      "method": "simpson",
+      "simpson": {
+        "n_subintervals": 10240,
+        "convergence_check": true,
+        "convergence_rtol": 1e-08,
+        "max_subintervals": 40960
+      }
+    },
+    "gramian_quadrature_interpretation": "optional successive-refinement indicator, not a rigorous certificate; continuous-time state dynamics and affine boundary response unchanged",
+    "grid_size": 100,
+    "domain_length": 1.0,
+    "final_time": 2.0,
+    "beta": 100.0,
+    "parameter_dimension": 1,
+    "parameter_space": {
+      "lower": [
+        0.0
+      ],
+      "upper": [
+        0.3
+      ]
+    },
+    "parameterization_name": "wave_speed_sine_amplitude_v1",
+    "parameterization_formulas": {
+      "c": "1 + mu[0]*sin(2*pi*x/L)",
+      "d": "0.1 + 0.05*cos(2*pi*x/L)",
+      "target": "(x, 0)",
+      "initial": "(sin(pi*x/L), 0)",
+      "control": [
+        0.3,
+        0.7
+      ],
+      "left_boundary": "0",
+      "right_boundary": "b*(3*(t/T)^2 - 2*(t/T)^3)"
+    },
+    "physical_bounds": {
+      "c_min": 0.7,
+      "c_max": 1.3,
+      "d_min": 0.05,
+      "d_max": 0.15,
+      "lipschitz_c": 1.0
+    },
+    "dataset_version": "1.2-local-linear-target-simpson",
+    "role": "validated_snapshot_archive",
+    "relative_metrics_epsilon": 1e-15,
+    "split_interpretation": "random interpolation within parameter interval; no extrapolation claim"
+  },
+  "first_tested_subintervals_meeting_reference_tolerance": 10240,
+  "common_smoke_test_subintervals": 10240,
+  "phase_a_passed": true,
+  "phase_b_passed": true,
+  "full_campaign_permitted": true,
+  "reference_tolerance": 1e-08,
+  "reference": {
+    "mu": 0.2,
+    "n_subintervals": 0,
+    "status": "WARNING",
+    "reasons": "gramian_near_singular; gramian_condition_number",
+    "total_solve_seconds": 0.0140531669894699,
+    "peak_tracemalloc_bytes": 15373304,
+    "gramian_method": "van_loan",
+    "gramian_requested_subintervals": 0,
+    "gramian_effective_subintervals": 0,
+    "gramian_delta_t_q": 0.0,
+    "gramian_convergence_check": false,
+    "gramian_convergence_rtol": 0.0,
+    "gramian_convergence_status": "not_applicable",
+    "gramian_relative_refinement_error": null,
+    "gramian_propagation_relative_drift": 0.0,
+    "gramian_assembly_seconds": 0.007814833996235393,
+    "absolute_residual": 1.4338142866581824e-11,
+    "relative_residual": 6.537369111607188e-14,
+    "optimality_error": 1.4433432122979744e-11,
+    "optimality_relative_error": 4.107823286992054e-12,
+    "terminal_error": 0.03513644846574838,
+    "relative_terminal_error": 0.003513644846574835,
+    "max_displacement_error": 0.014880951736226944,
+    "displacement_l2_error": 0.010806317546237187,
+    "relative_displacement_l2_error": 0.01885717778050026,
+    "max_velocity_error": 0.008847916440697046,
+    "control_energy": 7.3812537558575215,
+    "optimal_cost": 3.7523553784680703,
+    "zero_control_cost": 240.51922609431347,
+    "cost_reduction": 0.9843989379169352,
+    "gramian_min_eigenvalue": -1.3829862371143195e-15,
+    "gramian_max_eigenvalue": 0.8577400462169122,
+    "gramian_condition_number": 1.354359330094997e+16,
+    "system_condition_number": 86.77400462169325,
+    "gramian_weighted_symmetry_error": 3.5281829550456603e-13,
+    "gramian_energy_coordinate_symmetry_error": 5.379046139132468e-13,
+    "state_spectral_abscissa": -0.03757625959858368,
+    "state_spectral_radius": 240.86712259069725,
+    "adjoint_norm": 3.5136448465746333,
+    "gramian_operator_error": 0.0,
+    "gramian_relative_operator_error": 0.0,
+    "gramian_frobenius_error": 0.0,
+    "gramian_relative_frobenius_error": 0.0,
+    "adjoint_error_h": 0.0,
+    "adjoint_relative_error_h": 0.0,
+    "algebraic_residual_h": 1.4338142866581824e-11,
+    "algebraic_relative_residual_h": 6.537369111607188e-14,
+    "reference_residual_h": 1.4338142866581824e-11,
+    "reference_relative_residual_h": 6.537369111607188e-14,
+    "terminal_state_difference_h": 0.0,
+    "independent_terminal_state_difference_h": 0.0,
+    "control_difference_l2_time_u": 0.0,
+    "control_relative_difference_l2_time_u": 0.0,
+    "independent_control_energy": 7.3812537558575215,
+    "independent_terminal_error_h": 0.03513644846574838,
+    "independent_optimal_cost": 3.7523553784680703
+  },
+  "accepted_mu_0_2": {
+    "mu": 0.2,
+    "n_subintervals": 10240,
+    "status": "WARNING",
+    "reasons": "gramian_near_singular; gramian_condition_number",
+    "total_solve_seconds": 0.5091887919988949,
+    "peak_tracemalloc_bytes": 6300350,
+    "gramian_method": "simpson",
+    "gramian_requested_subintervals": 10240,
+    "gramian_effective_subintervals": 10240,
+    "gramian_delta_t_q": 0.0001953125,
+    "gramian_convergence_check": false,
+    "gramian_convergence_rtol": 1e-08,
+    "gramian_convergence_status": "not_checked",
+    "gramian_relative_refinement_error": null,
+    "gramian_propagation_relative_drift": 6.823730275564466e-13,
+    "gramian_assembly_seconds": 0.5048832909960765,
+    "absolute_residual": 1.8902170960123943e-11,
+    "relative_residual": 8.618303620411025e-14,
+    "optimality_error": 1.9109011426392768e-11,
+    "optimality_relative_error": 5.438515348235107e-12,
+    "terminal_error": 0.035136448465837224,
+    "relative_terminal_error": 0.00351364484658372,
+    "max_displacement_error": 0.014880951736269243,
+    "displacement_l2_error": 0.010806317546268068,
+    "relative_displacement_l2_error": 0.01885717778055415,
+    "max_velocity_error": 0.00884791644070504,
+    "control_energy": 7.381253755877425,
+    "optimal_cost": 3.752355378478334,
+    "zero_control_cost": 240.51922609431347,
+    "cost_reduction": 0.9843989379168926,
+    "gramian_min_eigenvalue": -4.372804367414461e-16,
+    "gramian_max_eigenvalue": 0.8577400461985303,
+    "gramian_condition_number": 4.280977048494497e+16,
+    "system_condition_number": 86.77400461985593,
+    "gramian_weighted_symmetry_error": 9.434640561129741e-17,
+    "gramian_energy_coordinate_symmetry_error": 6.757492825062484e-16,
+    "state_spectral_abscissa": -0.03757625959858368,
+    "state_spectral_radius": 240.86712259069725,
+    "adjoint_norm": 3.5136448465836567,
+    "gramian_operator_error": 6.050668850938218e-10,
+    "gramian_relative_operator_error": 7.054198853865886e-10,
+    "gramian_frobenius_error": 1.8272415683560074e-09,
+    "gramian_relative_frobenius_error": 3.150847349817271e-10,
+    "adjoint_error_h": 2.7603045906740385e-11,
+    "adjoint_relative_error_h": 7.855957876234962e-12,
+    "algebraic_residual_h": 1.8626900369853602e-11,
+    "algebraic_relative_residual_h": 8.492796051480223e-14,
+    "reference_residual_h": 7.812035371888964e-10,
+    "reference_relative_residual_h": 3.5618391596585256e-12,
+    "terminal_state_difference_h": 4.1608478415668497e-13,
+    "independent_terminal_state_difference_h": 7.650141848189997e-12,
+    "control_difference_l2_time_u": 1.1140728698733847e-11,
+    "control_relative_difference_l2_time_u": 4.100610603366654e-12,
+    "independent_control_energy": 7.381253755898095,
+    "independent_terminal_error_h": 0.035136448459954166,
+    "independent_optimal_cost": 3.7523553784679984,
+    "meets_reference_tolerance": true
+  },
+  "selected_simpson_info": {
+    "method": "simpson",
+    "requested_subintervals": 10240,
+    "effective_subintervals": 10240,
+    "delta_t_q": 0.0001953125,
+    "convergence_check": false,
+    "convergence_rtol": 1e-08,
+    "convergence_status": "not_checked",
+    "relative_refinement_error": null,
+    "propagation_relative_drift": 6.823730275564466e-13,
+    "assembly_seconds": 0.5043650839943439
+  },
+  "runtime_seconds": 14.345974041003501,
+  "memory_measurement": "tracemalloc peak; excludes some native workspaces; not process RSS",
+  "interpretation": "fixed N; reference and refinement indicators, not a rigorous error certificate"
+}

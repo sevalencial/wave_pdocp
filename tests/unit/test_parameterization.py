@@ -47,6 +47,39 @@ def test_target_amplitude_and_mode_are_independent():
     )
 
 
+def test_custom_initial_target_profiles_and_open_control_region():
+    grid = SpatialGrid(length=1.0, n_interior=19)
+    fields = evaluate_parameter(
+        WaveParameter(
+            control_center=0.5,
+            control_length=0.4,
+            initial_displacement=lambda x: np.sin(np.pi * x),
+            target_displacement=lambda x: x,
+        ),
+        grid,
+    )
+    np.testing.assert_allclose(fields.initial_displacement, np.sin(np.pi * grid.interior_points))
+    np.testing.assert_array_equal(fields.initial_velocity, 0.0)
+    np.testing.assert_allclose(fields.target_displacement, grid.interior_points)
+    np.testing.assert_array_equal(fields.target_velocity, 0.0)
+    expected_mask = (grid.interior_points > 0.3 + 1e-14) & (
+        grid.interior_points < 0.7 - 1e-14
+    )
+    np.testing.assert_array_equal(fields.control_mask, expected_mask.astype(float))
+
+
+def test_custom_profile_shapes_and_finiteness_are_validated():
+    grid = SpatialGrid(length=1.0, n_interior=10)
+    with pytest.raises(ValueError, match="initial_displacement"):
+        evaluate_parameter(
+            WaveParameter(initial_displacement=lambda x: np.ones(x.size + 1)), grid
+        )
+    with pytest.raises(ValueError, match="target_displacement"):
+        evaluate_parameter(
+            WaveParameter(target_displacement=lambda x: np.full_like(x, np.nan)), grid
+        )
+
+
 @pytest.mark.parametrize(
     "coefficient",
     [

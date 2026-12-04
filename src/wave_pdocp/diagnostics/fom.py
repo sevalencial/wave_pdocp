@@ -15,6 +15,8 @@ class FOMDiagnostics:
     terminal_error_norm: float
     relative_terminal_error: float
     displacement_max_error: float
+    displacement_l2_error: float
+    relative_displacement_l2_error: float
     velocity_max_error: float
     terminal_optimality_error_norm: float
     control_energy: float
@@ -53,6 +55,11 @@ def compute_fom_diagnostics(
     initial = np.concatenate([fields.initial_displacement, fields.initial_velocity])
     error = reconstruct_final_state(solution) - target
     terminal_error = float(np.linalg.norm(C @ error))
+    displacement_error_l2 = float(np.sqrt(solution.grid.h) * np.linalg.norm(error[: solution.grid.n]))
+    target_displacement_l2 = float(
+        np.sqrt(solution.grid.h)
+        * np.linalg.norm(fields.target_displacement)
+    )
     residual_vector = (
         np.eye(Q.shape[0]) + solution.beta * solution.gramian
     ) @ solution.final_adjoint - solution.rhs
@@ -61,7 +68,12 @@ def compute_fom_diagnostics(
     control_energy = float(
         solution.final_adjoint @ Q @ solution.gramian @ solution.final_adjoint
     )
-    free_error = solution.semigroup_T @ initial - target
+    free_error = (
+        solution.semigroup_T @ initial
+        + solution.affine_response
+        + solution.boundary_lift_final
+        - target
+    )
 
     # Right solve for C W C^{-1}; W itself need not be Euclidean-symmetric.
     W_e = solve_triangular(C.T, (C @ solution.gramian).T, lower=True).T
@@ -84,6 +96,10 @@ def compute_fom_diagnostics(
             terminal_error, float(np.linalg.norm(C @ target)), safe_epsilon
         ),
         displacement_max_error=float(np.max(np.abs(error[: solution.grid.n]))),
+        displacement_l2_error=displacement_error_l2,
+        relative_displacement_l2_error=_relative(
+            displacement_error_l2, target_displacement_l2, safe_epsilon
+        ),
         velocity_max_error=float(np.max(np.abs(error[solution.grid.n :]))),
         terminal_optimality_error_norm=optimality_norm,
         control_energy=control_energy,
