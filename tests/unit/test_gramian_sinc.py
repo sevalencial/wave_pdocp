@@ -2,10 +2,9 @@ import numpy as np
 import pytest
 from scipy.linalg import cholesky
 
-from wave_pdocp.operators.adjoints import A_adjoint, B_adjoint
-from wave_pdocp.operators.gramian import compute_gramian
-from wave_pdocp.operators.gramian_sinc import compute_gramian_sinc, sinc_rule
-from wave_pdocp.operators.gramian_utils import to_weighted_coordinates
+from wave_pdocp.gramian import compute_gramian
+from wave_pdocp.gramian_sinc import compute_gramian_sinc, sinc_rule
+from wave_pdocp.operators import A_adjoint, B_adjoint, to_weighted_coordinates
 
 
 @pytest.mark.parametrize("n", [1, 4, 16, 32])

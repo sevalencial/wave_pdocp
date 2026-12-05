@@ -1,9 +1,9 @@
 import numpy as np
 import pytest
 
-from wave_pdocp.io.config import SweepConfig
-from wave_pdocp.io.dataset_io import build_validated_dataset, read_dataset
-from wave_pdocp.orchestration.parameter_sweep import ParameterSweepExperiment
+from wave_pdocp.config import SweepConfig
+from wave_pdocp.dataset import build_validated_dataset, read_dataset
+from wave_pdocp.experiments import ParameterSweepExperiment
 
 
 def small_config():

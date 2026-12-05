@@ -4,8 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
-from wave_pdocp.io.config import load_sweep_config
-from wave_pdocp.orchestration.gramian_benchmark import GramianBenchmark
+from wave_pdocp.benchmark_simpson import GramianBenchmark
+from wave_pdocp.config import load_sweep_config
 
 
 def main():

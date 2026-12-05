@@ -2,16 +2,13 @@ import numpy as np
 import pytest
 from scipy.linalg import cholesky
 
-from wave_pdocp.diagnostics.gramian import gramian_difference
-from wave_pdocp.domain.gramian import GramianConfig
-from wave_pdocp.operators.adjoints import A_adjoint, B_adjoint
-from wave_pdocp.operators.gramian import compute_gramian
-from wave_pdocp.operators.gramian_assembly import assemble_gramian
-from wave_pdocp.operators.gramian_simpson import (
+from wave_pdocp.gramian import GramianConfig, assemble_gramian, compute_gramian
+from wave_pdocp.gramian_simpson import (
     compute_gramian_simpson,
     compute_gramian_simpson_direct,
-    to_weighted_coordinates,
 )
+from wave_pdocp.operators import A_adjoint, B_adjoint, to_weighted_coordinates
+from wave_pdocp.quadrature_checks import gramian_difference
 
 
 def weighted_example():

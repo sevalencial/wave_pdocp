@@ -2,8 +2,12 @@
 
 Este documento resume el contexto actual del proyecto de tesis **Wave-PDOCP** para que un agente de programación (por ejemplo, Codex dentro de VS Code) pueda continuar el desarrollo sin perder las decisiones matemáticas y de arquitectura ya fijadas.
 
-Las actualizaciones de implementación están en las secciones 41–48. La sección
-48 incorpora la cuadratura Sinc del Gramiano con damping constante 10.
+La estructura vigente está en la sección 50 y en
+[`REFACTORIZACION_WAVE_PDOCP.md`](REFACTORIZACION_WAVE_PDOCP.md). El recorrido
+principal es `problem → operators/boundary → gramian → fom → experiments`.
+Las secciones anteriores conservan las decisiones y resultados de cada hito;
+sus árboles e imports antiguos describen la versión de entonces. La sección 49
+contiene el caso Sinc móvil actual, cuya física y datos permanecen intactos.
 
 ---
 
@@ -2183,3 +2187,40 @@ Los nuevos YAML/outputs usan `local_control_linear_target_damping10_moving_smoot
 Se preservaron 163 archivos históricos y se archivó el código de generación.
 Pasan 185 pruebas y Ruff. El informe matemático, tablas, figuras, límites
 y comandos están en `docs/RESULTADOS_CONTROL_MOVIL_LIPSCHITZ.md`.
+
+---
+
+# 50. Simplificación del paquete — 4 de diciembre de 2026
+
+El árbol actual tiene 20 módulos y un `__init__.py`, sin subpaquetes. Las
+responsabilidades se siguen como `problem → operators/boundary → gramian → fom
+→ experiments`; los estudios, diagnósticos y figuras quedan separados por
+módulos específicos. Las rutas históricas de las secciones anteriores se
+resuelven con la tabla de migración de
+[REFACTORIZACION_WAVE_PDOCP.md](REFACTORIZACION_WAVE_PDOCP.md).
+
+`FOMSolver.assemble` devuelve física/RHS en un `FOMSystem` sin calcular W.
+`solve` selecciona la cuadratura y resuelve el adjunto, devolviendo
+`FOMSolution`; las reconstrucciones permanecen como funciones. La auditoría por
+Lyapunov usa el ensamblaje sin repetir un backend innecesario. Se mantienen
+semipuntos conservativos, Q/R, adjuntos ponderados, máscara C2 al cuadrado,
+q(T), elevación, float64, exponenciales y tiempo continuo.
+
+El ejecutor principal es `scripts/run_case.py` con el YAML Sinc móvil de la
+sección 49. Los comandos anteriores son alias breves con sus valores
+históricos. Los barridos admiten `--output-dir` y `--no-training-dataset` para
+ensayos separados. `validate_results.py` solo lee y contrasta HDF5/CSV.
+
+La referencia previa pasó 185 tests. Después pasan 189 y Ruff. En los casos
+mu=0,.2,.3 coinciden exactamente P, W, estado y control muestreado. La nueva
+campaña completa de 100 parámetros, ejecutada en temporal, coincide exactamente
+con los adjuntos/estados y métricas comparadas del archivo vigente. La auditoría
+de sus 100 adjuntos originales frente a Lyapunov da máximo relativo 4.12567e-11,
+con residuos de referencia inferiores a 1.3e-13. Las nueve configuraciones y los
+13 HDF5 conservados cargan con los mismos contratos; 282 archivos protegidos
+conservan sus hashes.
+
+La campaña móvil conserva 0 PASS, 100 WARNING, 0 FAIL, sin filtrado ni splits,
+y `campaign_validated=false`. No se modifican normalización ni admisión; no se
+entrena ni se añade POD. El README muestra instalación, comandos y un ejemplo
+Python ejecutado. La evidencia está en `outputs/refactor_simplification_20261204/`.

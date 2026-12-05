@@ -5,26 +5,23 @@ import numpy as np
 import pytest
 from scipy.linalg import cholesky, solve_triangular
 
-from wave_pdocp.diagnostics.control_lipschitz import family_lipschitz_bounds
-from wave_pdocp.diagnostics.fom import compute_fom_diagnostics
-from wave_pdocp.diagnostics.gramian import compare_gramian_solutions
-from wave_pdocp.discretization.inner_products import build_Q_h_matrix
-from wave_pdocp.domain.control import (
+from wave_pdocp.config import SweepConfig, load_sweep_config
+from wave_pdocp.diagnostics import compute_fom_diagnostics
+from wave_pdocp.fom import FOMSolver, reconstruct_control
+from wave_pdocp.gramian import GramianConfig
+from wave_pdocp.operators import build_Q_h_matrix
+from wave_pdocp.problem import (
     MovingSmoothActuator,
+    ParameterSpace,
+    SpatialGrid,
+    WaveSpeedAmplitudeFamily,
+    evaluate_parameter,
     smoothstep,
     smoothstep_prime,
     smoothstep_second,
 )
-from wave_pdocp.domain.gramian import GramianConfig
-from wave_pdocp.domain.grid import SpatialGrid
-from wave_pdocp.domain.parameter_space import ParameterSpace
-from wave_pdocp.domain.parameterization import (
-    WaveSpeedAmplitudeFamily,
-    evaluate_parameter,
-)
-from wave_pdocp.fom.reconstruction import reconstruct_control
-from wave_pdocp.fom.solver import FOMSolver
-from wave_pdocp.io.config import SweepConfig, load_sweep_config
+from wave_pdocp.quadrature_checks import compare_gramian_solutions
+from wave_pdocp.sensitivity import family_lipschitz_bounds
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_ACTUATOR = MovingSmoothActuator()

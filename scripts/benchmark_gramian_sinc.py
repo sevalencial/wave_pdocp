@@ -4,9 +4,9 @@ import argparse
 import json
 from pathlib import Path
 
-from wave_pdocp.io.config import load_sweep_config
-from wave_pdocp.orchestration.parameter_sweep import ParameterSweepExperiment
-from wave_pdocp.orchestration.sinc_benchmark import SincBenchmark
+from wave_pdocp.benchmark_sinc import SincBenchmark
+from wave_pdocp.config import load_sweep_config
+from wave_pdocp.experiments import ParameterSweepExperiment
 
 
 def main():

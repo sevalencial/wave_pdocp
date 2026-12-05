@@ -5,25 +5,22 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from wave_pdocp.data.splitting import split_indices
-from wave_pdocp.diagnostics.fom_validation import (
-    ValidationConfig,
-    classify_metrics,
-    validate_fom,
-)
-from wave_pdocp.diagnostics.parametric import (
-    add_local_diagnostics,
-    select_representative_samples,
-)
-from wave_pdocp.diagnostics.refinement import compare_adjoint_meshes, errors_decrease
-from wave_pdocp.domain.grid import SpatialGrid
-from wave_pdocp.domain.parameter_space import ParameterSpace
-from wave_pdocp.domain.parameterization import (
+from wave_pdocp.config import SweepConfig, load_sweep_config
+from wave_pdocp.dataset import split_indices
+from wave_pdocp.diagnostics import ValidationConfig, classify_metrics, validate_fom
+from wave_pdocp.fom import FOMSolver
+from wave_pdocp.problem import (
+    ParameterSpace,
+    SpatialGrid,
     WaveSpeedAmplitudeFamily,
     evaluate_parameter,
 )
-from wave_pdocp.fom.solver import FOMSolver
-from wave_pdocp.io.config import SweepConfig, load_sweep_config
+from wave_pdocp.sensitivity import (
+    add_local_diagnostics,
+    compare_adjoint_meshes,
+    errors_decrease,
+    select_representative_samples,
+)
 
 
 def test_parameter_space_bounds_shape_and_future_dimension():
@@ -100,7 +97,9 @@ def test_constant_damping_family_changes_only_damping(mu):
     np.testing.assert_array_equal(constant.damping, np.full(grid.n, 10.0))
     for name in original.__dataclass_fields__:
         if name != "damping":
-            np.testing.assert_array_equal(getattr(original, name), getattr(constant, name))
+            np.testing.assert_array_equal(
+                getattr(original, name), getattr(constant, name)
+            )
 
 
 @pytest.fixture
@@ -208,6 +207,4 @@ def test_invalid_yaml_config_is_rejected(tmp_path):
     with pytest.raises(ValueError):
         SweepConfig.model_validate({"mesh_refinement": {"sizes": [100, 50, 200]}})
     with pytest.raises(ValueError, match="anchor_parameters"):
-        SweepConfig.model_validate(
-            {"mesh_refinement": {"anchor_parameters": [0.5]}}
-        )
+        SweepConfig.model_validate({"mesh_refinement": {"anchor_parameters": [0.5]}})

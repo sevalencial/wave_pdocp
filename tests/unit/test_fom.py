@@ -4,13 +4,14 @@ import numpy as np
 import pytest
 from scipy.linalg import expm
 
-from wave_pdocp.diagnostics.fom import compute_fom_diagnostics
-from wave_pdocp.domain.examples import variable_coefficient_parameter
-from wave_pdocp.domain.grid import SpatialGrid
-from wave_pdocp.domain.parameterization import evaluate_parameter
-from wave_pdocp.domain.parameters import WaveParameter
-from wave_pdocp.fom.reconstruction import reconstruct_control, reconstruct_final_state
-from wave_pdocp.fom.solver import FOMSolver
+from wave_pdocp.diagnostics import compute_fom_diagnostics
+from wave_pdocp.fom import FOMSolver, reconstruct_control, reconstruct_final_state
+from wave_pdocp.problem import (
+    SpatialGrid,
+    WaveParameter,
+    evaluate_parameter,
+    variable_coefficient_parameter,
+)
 
 
 def test_single_mu_fom():
@@ -57,9 +58,7 @@ def test_fom_and_control_match_exact_single_mode_solution(
         initial_displacement=initial_amplitudes[0] * shape,
         initial_velocity=initial_amplitudes[1] * shape,
     )
-    monkeypatch.setattr(
-        "wave_pdocp.fom.solver.evaluate_parameter", lambda mu, grid: fields
-    )
+    monkeypatch.setattr("wave_pdocp.fom.evaluate_parameter", lambda mu, grid: fields)
     solution = FOMSolver(grid, T, beta).solve(mu)
 
     sine, cosine = np.sin(omega * T), np.cos(omega * T)

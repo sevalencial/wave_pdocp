@@ -1,24 +1,20 @@
 import numpy as np
 import pytest
 
-from wave_pdocp.discretization.finite_differences import (
+from wave_pdocp.fom import FOMSolver
+from wave_pdocp.operators import (
+    A_adjoint,
     build_damping_matrix,
     build_diffusion_matrix,
-)
-from wave_pdocp.discretization.inner_products import (
     build_Q_h_matrix,
     build_R_h_matrix,
-)
-from wave_pdocp.domain.examples import variable_coefficient_parameter
-from wave_pdocp.domain.grid import SpatialGrid
-from wave_pdocp.domain.parameterization import evaluate_parameter
-from wave_pdocp.domain.parameters import WaveParameter
-from wave_pdocp.fom.solver import FOMSolver
-from wave_pdocp.operators.adjoints import (
-    A_adjoint,
-)
-from wave_pdocp.operators.assembly import (
     build_state_operator,
+)
+from wave_pdocp.problem import (
+    SpatialGrid,
+    WaveParameter,
+    evaluate_parameter,
+    variable_coefficient_parameter,
 )
 
 

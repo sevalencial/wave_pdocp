@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from wave_pdocp.domain.grid import SpatialGrid
-from wave_pdocp.io.dataset_io import read_dataset
-from wave_pdocp.visualization.parametric_plots import plot_campaign
+from wave_pdocp.dataset import read_dataset
+from wave_pdocp.plots import plot_campaign
+from wave_pdocp.problem import SpatialGrid
 
 
 def main():
@@ -19,6 +19,7 @@ def main():
         default=root / "outputs/parameter_sweep/validated_snapshots.h5",
     )
     parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
     samples, metadata, _ = read_dataset(args.archive)
     paths = metadata["config"]["outputs"]
@@ -30,6 +31,10 @@ def main():
         refinement = pd.DataFrame()
     grid = SpatialGrid(metadata["domain_length"], metadata["grid_size"])
     output_dir = args.output_dir or root / paths["figures"]
+    if output_dir.exists() and any(output_dir.iterdir()) and not args.overwrite:
+        raise FileExistsError(
+            f"Ya existen figuras en {output_dir}; use --output-dir o --overwrite"
+        )
     plot_campaign(
         table,
         samples,

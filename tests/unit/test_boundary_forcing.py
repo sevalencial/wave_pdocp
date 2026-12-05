@@ -2,14 +2,12 @@ import numpy as np
 from scipy.integrate import quad_vec
 from scipy.linalg import expm
 
-from wave_pdocp.domain.grid import SpatialGrid
-from wave_pdocp.domain.parameters import WaveParameter
-from wave_pdocp.fom.reconstruction import reconstruct_final_state
-from wave_pdocp.fom.solver import FOMSolver
-from wave_pdocp.operators.boundary_forcing import (
+from wave_pdocp.boundary import (
     build_smoothstep_boundary_forcing_coefficients,
     compute_polynomial_forcing_response,
 )
+from wave_pdocp.fom import FOMSolver, reconstruct_final_state
+from wave_pdocp.problem import SpatialGrid, WaveParameter
 
 
 def test_smoothstep_lift_coefficients_for_constant_speed_and_zero_damping():
@@ -25,12 +23,8 @@ def test_smoothstep_lift_coefficients_for_constant_speed_and_zero_damping():
     )
 
     np.testing.assert_array_equal(coefficients[:, : grid.n], 0.0)
-    np.testing.assert_allclose(
-        coefficients[0, grid.n :], -6.0 * psi / final_time**2
-    )
-    np.testing.assert_allclose(
-        coefficients[1, grid.n :], 12.0 * psi / final_time**3
-    )
+    np.testing.assert_allclose(coefficients[0, grid.n :], -6.0 * psi / final_time**2)
+    np.testing.assert_allclose(coefficients[1, grid.n :], 12.0 * psi / final_time**3)
     np.testing.assert_allclose(coefficients[2:, grid.n :], 0.0, atol=2e-14)
 
 
@@ -53,8 +47,7 @@ def test_polynomial_forcing_response_matches_independent_convolution_integral():
 
     def integrand(time):
         forcing = sum(
-            coefficient * time**power
-            for power, coefficient in enumerate(coefficients)
+            coefficient * time**power for power, coefficient in enumerate(coefficients)
         )
         return expm((final_time - time) * state_operator) @ forcing
 
@@ -92,7 +85,10 @@ def test_solver_includes_smooth_boundary_ramp_in_terminal_rhs_and_state():
             + solution.affine_response
             - (
                 np.concatenate(
-                    [solution.fields.target_displacement, solution.fields.target_velocity]
+                    [
+                        solution.fields.target_displacement,
+                        solution.fields.target_velocity,
+                    ]
                 )
                 - solution.boundary_lift_final
             )
