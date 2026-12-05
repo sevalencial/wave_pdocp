@@ -1,6 +1,24 @@
 # Wave-PDOCP: resumen del estado actual
 
-**Fecha de revisión:** 23 de octubre de 2026.
+**Estado de la organización: 4 de diciembre de 2026.** El paquete se simplificó
+a 20 módulos y un `__init__.py`, sin subpaquetes. El recorrido actual y los
+comandos están en el [README](../README.md); la tabla de migración, limpieza y
+evidencia de equivalencia están en
+[REFACTORIZACION_WAVE_PDOCP.md](REFACTORIZACION_WAVE_PDOCP.md).
+La campaña principal sigue siendo Sinc móvil, con 100 WARNING, sin splits ni
+dataset de entrenamiento y `campaign_validated=false`. Se conserva la política
+de validación. POD, entrenamiento y cambios de normalización/admisión quedan
+pendientes. Las secciones siguientes son contexto histórico: sus árboles,
+imports y conteos de pruebas corresponden a sus fechas.
+
+La refactorización pasa 189 pruebas y Ruff. Los tres casos de referencia
+coinciden exactamente en P, W, estado y control; la nueva campaña temporal
+de 100 parámetros coincide exactamente en adjuntos, estados y métricas
+comparadas. La auditoría de los 100 adjuntos originales frente a Lyapunov
+conserva error relativo máximo `4.13e-11`. Los 282 archivos protegidos no
+cambiaron; cargan los nueve YAML y los 13 HDF5 con sus splits originales.
+
+**Fecha de revisión histórica:** 23 de octubre de 2026.
 
 **Hito de control móvil, 11 de noviembre de 2026:** se incorporó una máscara
 suave quintica con soporte afín en mu y eps fijo. La demostración de Lipschitz
@@ -17,7 +35,7 @@ backend del Gramiano y se completaron los estudios y campañas de 100 casos a
 N=100 fijo. El informe actual es
 [RESULTADOS_CUADRATURA_SINC_GRAMIANO.md](RESULTADOS_CUADRATURA_SINC_GRAMIANO.md).
 
-**Cambio más reciente:** el benchmark localizado principal ahora usa damping
+**Hito anterior:** el benchmark localizado pasó a usar damping
 constante `d(x)=10`. Su ejecución y la limitación de la referencia Van Loan se
 documentan en [BENCHMARK_LOCAL_DAMPING_10.md](BENCHMARK_LOCAL_DAMPING_10.md).
 

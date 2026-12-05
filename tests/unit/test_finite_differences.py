@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from wave_pdocp.discretization.finite_differences import build_diffusion_matrix
-from wave_pdocp.domain.grid import SpatialGrid
+from wave_pdocp.operators import build_diffusion_matrix
+from wave_pdocp.problem import SpatialGrid
 
 
 @pytest.mark.parametrize("n", [1, 7, 24])

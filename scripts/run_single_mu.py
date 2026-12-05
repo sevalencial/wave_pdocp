@@ -1,19 +1,6 @@
-from pathlib import Path
+"""Alias del ejemplo histórico variable, sin figuras por defecto."""
 
-from wave_pdocp.io.reports import save_fom_report
-from wave_pdocp.orchestration.experiment import SingleMuExperiment
-
-
-def main():
-    experiment = SingleMuExperiment.variable_coefficient_example()
-    solution = experiment.run()
-    out_path = (
-        Path(__file__).resolve().parents[1] / "outputs/single_mu_variable/metrics.json"
-    )
-    assert experiment.diagnostics is not None
-    save_fom_report(solution, experiment.diagnostics, out_path)
-    print(f"Diagnosticos guardados en {out_path}")
-
+from run_case import main
 
 if __name__ == "__main__":
-    main()
+    main(default_example="variable", default_plots=False)

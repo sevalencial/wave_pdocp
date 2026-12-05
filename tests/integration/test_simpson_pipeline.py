@@ -4,13 +4,13 @@ import numpy as np
 import pytest
 import yaml
 
-from wave_pdocp.diagnostics.fom_validation import ValidationConfig, validate_fom
-from wave_pdocp.diagnostics.gramian import compare_gramian_solutions
-from wave_pdocp.domain.gramian import GramianConfig
-from wave_pdocp.fom.solver import FOMSolver
-from wave_pdocp.io.config import load_sweep_config
-from wave_pdocp.io.dataset_io import read_dataset
-from wave_pdocp.orchestration.parameter_sweep import ParameterSweepExperiment
+from wave_pdocp.config import load_sweep_config
+from wave_pdocp.dataset import read_dataset
+from wave_pdocp.diagnostics import ValidationConfig, validate_fom
+from wave_pdocp.experiments import ParameterSweepExperiment
+from wave_pdocp.fom import FOMSolver
+from wave_pdocp.gramian import GramianConfig
+from wave_pdocp.quadrature_checks import compare_gramian_solutions
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -173,12 +173,16 @@ def test_exhausted_quadrature_is_a_warning(tmp_path):
 
 
 def test_d10_yaml_reaches_state_operator_and_dataset_metadata(tmp_path):
-    raw = yaml.safe_load((ROOT / "configs/local_control_linear_target_simpson.yaml").read_text())
+    raw = yaml.safe_load(
+        (ROOT / "configs/local_control_linear_target_simpson.yaml").read_text()
+    )
     assert raw["problem_data"]["damping"] == 10.0
     raw["discretization"]["n_interior"] = 12
     raw["parameter_space"]["n_samples"] = 3
     raw["mesh_refinement"].update(enabled=False, anchor_parameters=[])
-    raw["gramian"]["simpson"].update(n_subintervals=80, max_subintervals=1280, convergence_rtol=1e-5)
+    raw["gramian"]["simpson"].update(
+        n_subintervals=80, max_subintervals=1280, convergence_rtol=1e-5
+    )
     path = tmp_path / "d10.yaml"
     path.write_text(yaml.safe_dump(raw))
     experiment = ParameterSweepExperiment(load_sweep_config(path), tmp_path)
@@ -189,7 +193,11 @@ def test_d10_yaml_reaches_state_operator_and_dataset_metadata(tmp_path):
     samples, metadata, _ = read_dataset(result.snapshots_path)
     np.testing.assert_array_equal(samples["damping"], np.full((3, 12), 10.0))
     assert metadata["parameterization_formulas"]["d"] == "10.0"
-    assert metadata["physical_bounds"]["d_min"] == metadata["physical_bounds"]["d_max"] == 10.0
+    assert (
+        metadata["physical_bounds"]["d_min"]
+        == metadata["physical_bounds"]["d_max"]
+        == 10.0
+    )
     assert metadata["problem_data"]["damping"] == 10.0
 
 

@@ -4,17 +4,17 @@ import numpy as np
 import pytest
 import yaml
 
-from wave_pdocp.diagnostics.gramian import (
+from wave_pdocp.benchmark_sinc import SincBenchmark
+from wave_pdocp.config import SweepConfig, load_sweep_config
+from wave_pdocp.dataset import read_dataset
+from wave_pdocp.experiments import ParameterSweepExperiment
+from wave_pdocp.fom import FOMSolver
+from wave_pdocp.gramian import GramianConfig
+from wave_pdocp.quadrature_checks import (
     compare_campaign_snapshots,
     compare_gramian_solutions,
     lyapunov_reference,
 )
-from wave_pdocp.domain.gramian import GramianConfig
-from wave_pdocp.fom.solver import FOMSolver
-from wave_pdocp.io.config import SweepConfig, load_sweep_config
-from wave_pdocp.io.dataset_io import read_dataset
-from wave_pdocp.orchestration.parameter_sweep import ParameterSweepExperiment
-from wave_pdocp.orchestration.sinc_benchmark import SincBenchmark
 
 ROOT = Path(__file__).resolve().parents[2]
 

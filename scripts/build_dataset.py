@@ -1,7 +1,7 @@
 import argparse
 from pathlib import Path
 
-from wave_pdocp.io.dataset_io import build_validated_dataset
+from wave_pdocp.dataset import build_validated_dataset
 
 
 def main():

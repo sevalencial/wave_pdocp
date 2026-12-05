@@ -3,12 +3,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from wave_pdocp.diagnostics.control_lipschitz import audit_adjoint_snapshot
-from wave_pdocp.diagnostics.gramian import lyapunov_reference
-from wave_pdocp.io.config import SweepConfig, load_sweep_config
-from wave_pdocp.io.dataset_io import dataset_acceptance_decision, read_dataset
-from wave_pdocp.orchestration.moving_control_benchmark import MovingControlBenchmark
-from wave_pdocp.orchestration.parameter_sweep import ParameterSweepExperiment
+from wave_pdocp.benchmark_moving import MovingControlBenchmark
+from wave_pdocp.config import SweepConfig, load_sweep_config
+from wave_pdocp.dataset import dataset_acceptance_decision, read_dataset
+from wave_pdocp.experiments import ParameterSweepExperiment
+from wave_pdocp.quadrature_checks import lyapunov_reference
+from wave_pdocp.sensitivity import audit_adjoint_snapshot
 
 ROOT = Path(__file__).resolve().parents[2]
 

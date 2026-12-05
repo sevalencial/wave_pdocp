@@ -1,8 +1,8 @@
 import argparse
 from pathlib import Path
 
-from wave_pdocp.io.config import load_sweep_config
-from wave_pdocp.orchestration.moving_control_benchmark import MovingControlBenchmark
+from wave_pdocp.benchmark_moving import MovingControlBenchmark
+from wave_pdocp.config import load_sweep_config
 
 
 def main():

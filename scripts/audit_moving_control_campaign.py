@@ -6,14 +6,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from wave_pdocp.data.schema import FIELD_NAMES
-from wave_pdocp.diagnostics.control_lipschitz import audit_adjoint_snapshot
-from wave_pdocp.diagnostics.gramian import lyapunov_reference
-from wave_pdocp.fom.solver import FOMSolver
-from wave_pdocp.io.config import load_sweep_config
-from wave_pdocp.io.dataset_io import read_dataset
-from wave_pdocp.io.metrics_io import save_json, save_table
-from wave_pdocp.orchestration.parameter_sweep import ParameterSweepExperiment
+from wave_pdocp.config import load_sweep_config
+from wave_pdocp.dataset import FIELD_NAMES, audit_persistence, read_dataset
+from wave_pdocp.experiments import ParameterSweepExperiment
+from wave_pdocp.fom import FOMSolver
+from wave_pdocp.quadrature_checks import lyapunov_reference
+from wave_pdocp.results import save_json, save_table
+from wave_pdocp.sensitivity import audit_adjoint_snapshot
 
 
 def main():
@@ -26,12 +25,20 @@ def main():
         / "configs/local_control_linear_target_damping10_moving_smooth_sinc.yaml",
     )
     parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        help="Guardar la auditoría fuera de los resultados originales",
+    )
     args = parser.parse_args()
     config = load_sweep_config(args.config)
     experiment = ParameterSweepExperiment(config, root)
     if config.control.mode != "moving_smooth":
         raise ValueError("Se requiere la campaña móvil suave")
-    output = root / Path(config.outputs.summary).parent / "quadrature_benchmark"
+    output = (
+        args.output_dir
+        or root / Path(config.outputs.summary).parent / "quadrature_benchmark"
+    )
     csv = output / "independent_campaign_adjoint_check.csv"
     summary_path = output / "independent_campaign_adjoint_check.json"
     if not args.overwrite and (csv.exists() or summary_path.exists()):
@@ -40,13 +47,14 @@ def main():
     if metadata["config"] != config.model_dump(mode="json"):
         raise ValueError("El YAML no coincide con el de la campaña persistida")
     table = pd.read_csv(experiment.paths["metrics"]).set_index("sample_id")
+    audit_persistence(samples, metadata, table.reset_index())
     solver = FOMSolver(
         experiment.grid, config.domain.final_time, config.optimal_control.beta
     )
     rows = []
     for j, sample_id in enumerate(samples["sample_id"]):
         mu = float(samples["mu"][j, 0])
-        baseline = solver.solve(experiment.family(mu))
+        baseline = solver.assemble(experiment.family(mu))
         for name in FIELD_NAMES:
             np.testing.assert_array_equal(
                 samples[name][j], getattr(baseline.fields, name)
@@ -67,6 +75,9 @@ def main():
                     samples["final_adjoint"][j], samples["final_state"][j], reference
                 ),
                 "lyapunov_relative_residual": check["lyapunov_relative_residual"],
+                "finite_horizon_relative_residual": check[
+                    "finite_horizon_relative_residual"
+                ],
             }
         )
     result = pd.DataFrame(rows)
@@ -81,6 +92,9 @@ def main():
         "max_lyapunov_relative_residual": float(
             result.lyapunov_relative_residual.max()
         ),
+        "max_finite_horizon_relative_residual": float(
+            result.finite_horizon_relative_residual.max()
+        ),
         "max_terminal_state_difference_h": float(
             result.terminal_state_difference_h.max()
         ),
@@ -93,6 +107,7 @@ def main():
                 result.reference_relative_residual_h <= config.gramian.sinc.adjoint_rtol
             ).all()
             and (result.lyapunov_relative_residual <= 1e-9).all()
+            and (result.finite_horizon_relative_residual <= 1e-9).all()
         ),
         "full_gramian_error_checked_for_every_sample": False,
         "fields_statuses_and_actuator_provenance_verified": True,

@@ -9,3 +9,12 @@ wheels/
 # Virtual environments
 .venv
 .zip
+
+# Cachés y archivos locales sin valor científico
+.DS_Store
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+tmp/

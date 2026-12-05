@@ -22,6 +22,9 @@ software architecture, and current project state.
   `(I + beta W_mu,h(T)) P_mu,h^T
    = beta (exp(T A_mu,h) Y_mu,h^0 - Y_mu,h^T)`.
 
+  With nonhomogeneous boundary data, include the affine response and lift:
+  `beta (exp(T A) Y0 + q(T) + ell(T) - YT)`.
+
 - Do not compute explicit matrix inverses when a linear solve can be used.
 - For variable `c_mu(x)`, discretize the divergence-form operator
   `d/dx(c_mu^2(x) dy/dx)` conservatively using half-grid coefficients.
@@ -30,15 +33,25 @@ software architecture, and current project state.
 
 - OOP for stateful components and orchestration.
 - Functional style for mathematical operators.
-- Keep physics, discretization, operators, FOM, diagnostics,
-  visualization, reduction, certification, and surrogates separated.
+- Keep responsibilities distinct in the flat package: `problem.py`,
+  `operators.py`, `boundary.py`, `gramian*.py`, `fom.py`, `diagnostics.py`,
+  `dataset.py`, `experiments.py`, and the named benchmark/plot modules.
+- Do not rebuild nested layers or empty packages for future reduction,
+  certification, or surrogates. Add those capabilities when requested.
 - `FOMSolver` must not become a monolithic class.
+- `FOMSolver.assemble` returns a `FOMSystem` without calculating a Gramian;
+  `solve` adds W and the terminal adjoint. Keep reconstruction functions separate.
 - The orchestrator coordinates workflows but must not contain mathematical formulas.
+
+The main runnable case is the moving-smooth Sinc YAML; see `README.md`.
+The migration and numerical equivalence evidence are documented in
+`docs/REFACTORIZACION_WAVE_PDOCP.md`. Historical scientific reports retain
+the paths and imports of their generation version.
 
 ## Current priority
 
 For the current development milestone, read:
-- `docs/TAREAS_CONTROL_MOVIL_LIPSCHITZ.md`
+- `docs/SIMPLIFICAR_WAVE_PDOCP.md`
 
 ## Validation
 
@@ -46,3 +59,5 @@ After numerical changes, run:
 
 ```bash
 pytest
+python -m ruff check src scripts tests
+```

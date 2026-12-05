@@ -1,9 +1,7 @@
 import numpy as np
 import pytest
 
-from wave_pdocp.domain.grid import SpatialGrid
-from wave_pdocp.domain.parameterization import evaluate_parameter
-from wave_pdocp.domain.parameters import WaveParameter
+from wave_pdocp.problem import SpatialGrid, WaveParameter, evaluate_parameter
 
 
 def test_constants_and_constant_callables_agree():
@@ -58,7 +56,9 @@ def test_custom_initial_target_profiles_and_open_control_region():
         ),
         grid,
     )
-    np.testing.assert_allclose(fields.initial_displacement, np.sin(np.pi * grid.interior_points))
+    np.testing.assert_allclose(
+        fields.initial_displacement, np.sin(np.pi * grid.interior_points)
+    )
     np.testing.assert_array_equal(fields.initial_velocity, 0.0)
     np.testing.assert_allclose(fields.target_displacement, grid.interior_points)
     np.testing.assert_array_equal(fields.target_velocity, 0.0)
